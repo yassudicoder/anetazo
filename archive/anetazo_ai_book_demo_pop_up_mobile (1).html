@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anetazo AI — Book Demo Pop-Up (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'anetazo-green': '#21A12E',
+        'anetazo-navy': '#182C56',
+        'primary': '#1F2937',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#111827',
+        'on-primary-container': '#F9FAFB',
+        'secondary': '#047857',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#ECFDF5',
+        'on-secondary-container': '#065F46',
+        'tertiary': '#10B981',
+        'on-tertiary': '#022C22',
+        'tertiary-container': '#D1FAE5',
+        'on-tertiary-container': '#064E3B',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'background': '#FAFAF6',
+        'on-background': '#1F2937',
+        'surface': '#FAFAF6',
+        'surface-dim': '#F4F7F4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F4F7F4',
+        'surface-container': '#ECF2EE',
+        'surface-container-high': '#E5ECE7',
+        'surface-container-highest': '#DCE6DF',
+        'on-surface': '#1F2937',
+        'surface-variant': '#E5E7EB',
+        'on-surface-variant': '#4B5563',
+        'outline': '#D1D5DB',
+        'outline-variant': '#E5E7EB',
+        'inverse-surface': '#1F2937',
+        'inverse-on-surface': '#F9FAFB',
+        'inverse-primary': '#10B981',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '40px',
+        'section-lg': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header: Back + Title + Time Zone Dropdown -->
+    <header class="sticky top-0 z-30 w-full bg-surface-container-lowest border-b border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Go back" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </button>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">
+            Select Slot
+          </h1>
+        </div>
+
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-secondary-container bg-secondary-container px-gutter-sm py-0.5 rounded-full">30 min Demo</span>
+      </div>
+
+      <!-- Time Zone Dropdown at Top -->
+      <div class="flex items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-full px-gutter-md py-1">
+        <span class="material-symbols-outlined text-secondary text-title-md shrink-0" aria-hidden="true">public</span>
+        <label for="m-tz-select" class="sr-only">Time Zone</label>
+        <select id="m-tz-select" class="flex-1 bg-transparent border-0 p-0 font-label text-label-md text-on-surface focus:ring-0">
+          <option value="IST (UTC+05:30)">IST (UTC+05:30) · India</option>
+          <option value="EST (UTC-05:00)">EST (UTC-05:00) · US East</option>
+          <option value="PST (UTC-08:00)">PST (UTC-08:00) · US West</option>
+          <option value="GMT (UTC+00:00)">GMT (UTC+00:00) · UK</option>
+          <option value="GST (UTC+04:00)">GST (UTC+04:00) · UAE</option>
+          <option value="SGT (UTC+08:00)">SGT (UTC+08:00) · Singapore</option>
+        </select>
+      </div>
+
+      <!-- Google Meet Email Chip Bar (Directly Below Time Zone) -->
+      <div class="flex flex-wrap items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded-full px-gutter-md py-1 focus-within:border-secondary">
+        <span class="material-symbols-outlined text-secondary text-title-md shrink-0" aria-hidden="true">videocam</span>
+        <span class="inline-flex items-center gap-gutter-xs bg-secondary-container text-on-secondary-container px-gutter-sm py-0.5 rounded-full font-label text-label-md">
+          <span>john@acme.com</span>
+          <button type="button" aria-label="Remove john@acme.com" class="hover:text-on-surface">×</button>
+        </span>
+        <label for="m-meet-email" class="sr-only">Email for Google Meet link</label>
+        <input id="m-meet-email" type="email" placeholder="Add email..." class="flex-1 min-w-0 bg-transparent border-0 text-on-surface placeholder-on-surface-variant font-body text-body-sm focus:ring-0 p-0">
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col gap-gutter-lg px-gutter-md py-gutter-md">
+
+      <!-- Select Date -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Select Date</h2>
+        <div class="grid grid-cols-5 gap-gutter-xs" role="radiogroup" aria-label="Select date">
+          <button type="button" data-m-date="Today, 10 Dec" class="m-date-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-1 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Today</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">10 Dec</span>
+          </button>
+          <button type="button" data-m-date="Fri, 11 Dec" class="m-date-btn bg-secondary-container border-2 border-secondary rounded-md py-gutter-sm px-1 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-secondary-container">Fri</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-secondary-container tabular-nums">11 Dec</span>
+          </button>
+          <button type="button" data-m-date="Sat, 12 Dec" class="m-date-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-1 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sat</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">12 Dec</span>
+          </button>
+          <button type="button" data-m-date="Sun, 13 Dec" class="m-date-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-1 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Sun</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">13 Dec</span>
+          </button>
+          <button type="button" data-m-date="Mon, 14 Dec" class="m-date-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-1 flex flex-col items-center gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Mon</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">14 Dec</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Choose Preferred Time Slot -->
+      <section class="flex flex-col gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Choose Preferred Time Slot</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Exact Meet link will be sent for your selected window
+          </p>
+        </div>
+
+        <!-- Morning -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">wb_twilight</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Morning</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-m-slot="9:00 AM - 9:30 AM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              9:00 AM - 9:30 AM
+            </button>
+            <button type="button" data-m-slot="9:30 AM - 10:00 AM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              9:30 AM - 10:00 AM
+            </button>
+            <button type="button" data-m-slot="10:00 AM - 10:30 AM" class="m-slot-btn bg-secondary-container border-2 border-secondary rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-secondary-container tabular-nums">
+              10:00 AM - 10:30 AM
+            </button>
+            <button type="button" data-m-slot="10:30 AM - 11:00 AM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              10:30 AM - 11:00 AM
+            </button>
+            <button type="button" data-m-slot="11:00 AM - 11:30 AM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              11:00 AM - 11:30 AM
+            </button>
+            <button type="button" data-m-slot="11:30 AM - 12:00 PM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              11:30 AM - 12:00 PM
+            </button>
+          </div>
+        </div>
+
+        <!-- Afternoon -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Afternoon</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-m-slot="1:00 PM - 1:30 PM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              1:00 PM - 1:30 PM
+            </button>
+            <button type="button" data-m-slot="2:30 PM - 3:00 PM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              2:30 PM - 3:00 PM
+            </button>
+          </div>
+        </div>
+
+        <!-- Evening -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-title-md text-secondary" aria-hidden="true">bedtime</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Evening</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" data-m-slot="5:30 PM - 6:00 PM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              5:30 PM - 6:00 PM
+            </button>
+            <button type="button" data-m-slot="7:00 PM - 7:30 PM" class="m-slot-btn bg-surface-container-lowest border border-outline-variant rounded-md py-gutter-sm px-gutter-xs font-label text-label-md text-on-surface tabular-nums">
+              7:00 PM - 7:30 PM
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Confirmation Banner -->
+      <div id="m-booking-confirm" class="hidden bg-secondary-container border border-secondary rounded-lg p-gutter-sm flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-secondary text-title-md shrink-0" aria-hidden="true">check_circle</span>
+        <p id="m-booking-confirm-text" data-design-text-token="body-sm" class="font-body text-body-sm text-on-secondary-container"></p>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Proceed Button -->
+    <footer class="sticky bottom-0 z-30 w-full bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm">
+      <button id="m-proceed-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary py-3 rounded-full font-label text-label-lg">
+        <span data-design-text-token="label-lg">Proceed</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var selectedDate = 'Fri, 11 Dec';
+      var selectedSlot = '10:00 AM - 10:30 AM';
+
+      var mDateBtns = document.querySelectorAll('.m-date-btn');
+      mDateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedDate = btn.getAttribute('data-m-date');
+          mDateBtns.forEach(function (b) {
+            b.classList.remove('bg-secondary-container', 'border-2', 'border-secondary');
+            b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant');
+          });
+          btn.classList.add('bg-secondary-container', 'border-2', 'border-secondary');
+          btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant');
+        });
+      });
+
+      var mSlotBtns = document.querySelectorAll('.m-slot-btn');
+      mSlotBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedSlot = btn.getAttribute('data-m-slot');
+          mSlotBtns.forEach(function (b) {
+            b.classList.remove('bg-secondary-container', 'border-2', 'border-secondary', 'text-on-secondary-container');
+            b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+          });
+          btn.classList.add('bg-secondary-container', 'border-2', 'border-secondary', 'text-on-secondary-container');
+          btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface');
+        });
+      });
+
+      document.getElementById('m-proceed-btn').addEventListener('click', function () {
+        var email = document.getElementById('m-meet-email').value.trim() || 'your inbox';
+        var tz = document.getElementById('m-tz-select').value;
+        var box = document.getElementById('m-booking-confirm');
+        document.getElementById('m-booking-confirm-text').textContent = 'Booked: ' + selectedDate + ' · ' + selectedSlot + ' (' + tz + '). Meet link sent to ' + email + '.';
+        box.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

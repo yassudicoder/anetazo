@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anetazo AI — Graphite + Emerald (Dark Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#10B981',
+            'on-primary': '#022C22',
+            'primary-container': '#064E3B',
+            'on-primary-container': '#D1FAE5',
+            'secondary': '#34D399',
+            'on-secondary': '#022C22',
+            'secondary-container': '#064E3B',
+            'on-secondary-container': '#A7F3D0',
+            'background': '#0F172A',
+            'on-background': '#F9FAFB',
+            'surface': '#111827',
+            'surface-container-lowest': '#0B1120',
+            'surface-container-low': '#1F2937',
+            'surface-container': '#273244',
+            'on-surface': '#F9FAFB',
+            'on-surface-variant': '#D1D5DB',
+            'muted': '#9CA3AF',
+            'outline-variant': '#374151',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section-sm': '32px',
+          },
+          fontFamily: {
+            'display': ['"Manrope"', 'sans-serif'],
+            'headline': ['"Manrope"', 'sans-serif'],
+            'title': ['"Manrope"', 'sans-serif'],
+            'body': ['"Manrope"', 'sans-serif'],
+            'label': ['"Manrope"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md-mobile': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sticky Dark Mobile Header -->
+    <header class="sticky top-0 z-30 w-full bg-surface-container-lowest border-b border-outline-variant">
+      <div class="px-gutter-md h-14 flex items-center justify-between gap-gutter-sm">
+        <a href="#md-top" class="flex items-center gap-gutter-xs shrink-0">
+          <img src="data:image/png;base64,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" alt="Anetazo AI" class="h-6 w-auto object-contain">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary bg-primary px-gutter-sm py-0.5 rounded-full">AI</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" class="shrink-0 inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-1.5 rounded-full font-label text-label-lg hover:bg-secondary transition-colors">
+            <span data-design-text-token="label-lg">Book a Demo</span>
+          </button>
+          <button type="button" aria-label="Open menu" class="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="md-top" class="flex-1 flex flex-col gap-section-sm px-gutter-md pt-gutter-md pb-gutter-xl">
+
+      <!-- Section 1: Hero + Finder + Visual + 2x2 Grid -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary uppercase tracking-wider">AI Workforce Solutions</span>
+          <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">
+            Intelligent AI Agents for Every Business Function.
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Automate Operations. Accelerate Marketing. Empower Sales. Deploy ready agents or commission custom builds.
+          </p>
+        </div>
+
+        <!-- Inline Automation Finder -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-full p-gutter-xs pl-gutter-md flex items-center justify-between gap-gutter-xs">
+          <label for="md-prompt" class="sr-only">What would you like to automate?</label>
+          <input id="md-prompt" type="text" placeholder="What would you like to automate?" class="flex-1 min-w-0 bg-transparent border-0 text-on-surface placeholder-muted font-body text-body-sm focus:ring-0 px-gutter-xs py-1.5">
+          <button type="button" class="shrink-0 inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-2 rounded-full font-label text-label-lg">
+            <span data-design-text-token="label-lg">Find Solution</span>
+          </button>
+        </div>
+
+        <!-- Dark Hero Visual -->
+        <div class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBU8bjUNFrLs6ptT-omkvfagBL5G4ZBUP2BwGpUPV88wStaB4WBrGeL6aBNOFrB3Oic6nucTK_ApUdTJtf6UNgIQ1sIFMpeM-oP1XTMrbknkc_iZiIpkYQ1IAAUa42ucidlXb28Rggc3YrnvY5q44HXGTgvwqOtFoWGe9pCrv_ZqjfFk0Rex0LqMmmom0tnCzJDY--tOpcBlyndP5COYriTuX52BEjFPthzdFndywMp15JUS-pvIUJFPA" alt="Anetazo AI dark emerald orchestration network" class="w-full h-44 rounded-lg object-cover">
+        </div>
+
+        <!-- 2x2 Pillar Cards -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="#md-catalog" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings_suggest</span>
+            </span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Operations (16)</h2>
+          </a>
+
+          <a href="#md-catalog" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">campaign</span>
+            </span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marketing (16)</h2>
+          </a>
+
+          <a href="#md-catalog" class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+            </span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sales (16)</h2>
+          </a>
+
+          <a href="#md-custom" class="bg-primary-container border border-primary rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-primary text-on-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+            </span>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container">Custom Build</h2>
+          </a>
+        </div>
+      </section>
+
+      <!-- Section 2: Browse AI Agents -->
+      <section id="md-catalog" class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">
+            Browse AI Agents
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-gutter-xs">
+            Explore 48 specialized AI agents across your business.
+          </p>
+        </div>
+
+        <div role="tablist" aria-label="Agent departments" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs bg-surface-container-lowest rounded-full border border-outline-variant">
+          <button role="tab" aria-selected="true" aria-controls="md-panel-ops" class="md-tab py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">Operations</button>
+          <button role="tab" aria-selected="false" aria-controls="md-panel-mkt" class="md-tab py-1.5 rounded-full text-on-surface-variant font-label text-label-md">Marketing</button>
+          <button role="tab" aria-selected="false" aria-controls="md-panel-sales" class="md-tab py-1.5 rounded-full text-on-surface-variant font-label text-label-md">Sales</button>
+        </div>
+
+        <div id="md-panel-ops" role="tabpanel" class="md-panel flex flex-col gap-gutter-sm">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Invoice &amp; Ops Reconciler</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Finance &amp; Procurement</p>
+              </div>
+              <span data-design-text-token="mono-md" class="shrink-0 font-mono text-mono-md text-on-secondary-container bg-secondary-container px-gutter-sm py-0.5 rounded-full">AGT-004</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Extracts vendor invoices, verifies POs, and syncs approved entries to your ERP.</p>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">Custom-ready</span>
+              <a href="#md-custom" class="font-label text-label-lg text-on-surface">Inspect Agent →</a>
+            </div>
+          </article>
+
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">SLA &amp; Ticket Triage</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">IT &amp; Client Support</p>
+              </div>
+              <span data-design-text-token="mono-md" class="shrink-0 font-mono text-mono-md text-on-secondary-container bg-secondary-container px-gutter-sm py-0.5 rounded-full">AGT-015</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Resolves tier-1 tickets from your SOPs and flags urgent SLA escalations.</p>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">Custom-ready</span>
+              <a href="#md-custom" class="font-label text-label-lg text-on-surface">Inspect Agent →</a>
+            </div>
+          </article>
+        </div>
+
+        <div id="md-panel-mkt" role="tabpanel" class="md-panel hidden flex flex-col gap-gutter-sm">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Geo-SEO Strategist</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Organic Growth</p>
+              </div>
+              <span data-design-text-token="mono-md" class="shrink-0 font-mono text-mono-md text-on-secondary-container bg-secondary-container px-gutter-sm py-0.5 rounded-full">AGT-019</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Builds location-targeted landing pages and clusters aligned to high-intent queries.</p>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">Custom-ready</span>
+              <a href="#md-custom" class="font-label text-label-lg text-on-surface">Inspect Agent →</a>
+            </div>
+          </article>
+        </div>
+
+        <div id="md-panel-sales" role="tabpanel" class="md-panel hidden flex flex-col gap-gutter-sm">
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Inbound Lead Qualifier</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Revenue &amp; SDR</p>
+              </div>
+              <span data-design-text-token="mono-md" class="shrink-0 font-mono text-mono-md text-on-secondary-container bg-secondary-container px-gutter-sm py-0.5 rounded-full">AGT-036</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Engages web and WhatsApp enquiries in seconds, scores fit, and books demos.</p>
+            <div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-secondary">Custom-ready</span>
+              <a href="#md-custom" class="font-label text-label-lg text-on-surface">Inspect Agent →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 3: Dedicated Customization -->
+      <section id="md-custom" class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary uppercase tracking-wider">Dedicated Customization</span>
+        <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">
+          Custom AI Agents Built for Your Clients &amp; Stack
+        </h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Private tenant isolation, custom CRM/ERP connectors, and white-label options for agencies.
+        </p>
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCRHns2Llow06wOnPQW15fWDEPar5IXB9BQnQkYdUGDlNtNwdJfWmCwUm29ksMa1-h-S874ZR3U9h-727rKZsoumHW2HPubwBlc7RKdkopQd5Ge1kWQc6NA85LQ7f4Q5VjOK4Jd4_7Ed_oGxlicgRg7Alyl-LYMmMhpv1cVcvAjBNgPLU0lLMggLdgosJKOt-BzSuNcHDULroVS_Hw6hx0EOy4sjVs5G3sAAOKRoLJZ0PRgAk4LB2dA4qo" alt="Custom dedicated Anetazo AI agent architecture" class="w-full h-40 rounded-lg object-cover border border-outline-variant">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary py-2.5 rounded-full font-label text-label-lg">
+          <span data-design-text-token="label-lg">Build Custom Agent</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+
+      <!-- Section 4: Live Runtime Trace -->
+      <section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-secondary uppercase tracking-wider">Live Runtime</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary bg-primary px-gutter-sm py-0.5 rounded-full">Verified</span>
+        </div>
+        <h2 data-design-text-token="headline-md-mobile" class="font-headline text-headline-md-mobile text-on-surface">Watch an Agent Execute</h2>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="bg-surface-container-low rounded-md px-gutter-sm py-gutter-xs font-mono text-mono-md text-on-surface">01 · Trigger: WhatsApp enquiry</div>
+          <div class="bg-surface-container-low rounded-md px-gutter-sm py-gutter-xs font-mono text-mono-md text-on-surface">02 · Enrich: HubSpot + GSTIN check</div>
+          <div class="bg-primary-container border border-primary rounded-md px-gutter-sm py-gutter-xs font-mono text-mono-md text-on-primary-container">03 · Action: Demo booked &amp; logged</div>
+        </div>
+      </section>
+
+      <!-- Section 5: Interactive 48h Rollout (How We Work) -->
+      <section class="bg-surface-container-low border border-outline-variant rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">How We Work</h2>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">48h Rollout</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-gutter-xs" role="tablist" aria-label="Deployment stages">
+          <button type="button" role="tab" aria-selected="true" data-md-stage="0" class="md-stage-btn py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">Discover</button>
+          <button type="button" role="tab" aria-selected="false" data-md-stage="1" class="md-stage-btn py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md">Design</button>
+          <button type="button" role="tab" aria-selected="false" data-md-stage="2" class="md-stage-btn py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md">Integrate</button>
+          <button type="button" role="tab" aria-selected="false" data-md-stage="3" class="md-stage-btn py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md">Deploy</button>
+        </div>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+          <span id="md-stage-hour" data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary tabular-nums">HOUR 00–04 · WORKFLOW AUDIT</span>
+          <h3 id="md-stage-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Map Your Top 3 ROI Workflows</h3>
+          <p id="md-stage-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">30-minute discovery call to match bottlenecks to our 48-agent library.</p>
+        </div>
+      </section>
+
+      <!-- Section 6: Business Applications -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="headline-md-mobile" class="font-headline text-headline-md-mobile text-on-surface">Business Applications</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Finance &amp; Ops</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">8</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Marketing</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">16</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Sales</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">16</span>
+          </div>
+          <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">IT &amp; Support</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-secondary">8</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Consultation CTA -->
+      <section class="bg-primary-container border border-primary rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-primary-container">
+          Ready to Build Your AI Workforce?
+        </h2>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Connect with Salesforce, HubSpot, WhatsApp Business, Slack, and SAP.
+        </p>
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary py-2.5 rounded-full font-label text-label-lg">
+          <span data-design-text-token="label-lg">Book a Consultation</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Sticky 3-Button Bottom Bar (Home, Agents, Book Demo) -->
+    <nav aria-label="Bottom navigation" class="sticky bottom-0 z-30 w-full bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-sm">
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <a href="#md-top" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container-low border border-outline-variant text-on-surface py-2 rounded-full font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+          <span data-design-text-token="label-lg">Home</span>
+        </a>
+        <a href="#md-catalog" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container-low border border-outline-variant text-on-surface py-2 rounded-full font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_toy</span>
+          <span data-design-text-token="label-lg">Agents</span>
+        </a>
+        <button type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-primary text-on-primary py-2 rounded-full font-label text-label-lg">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">event_available</span>
+          <span data-design-text-token="label-lg">Book Demo</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var mTabs = document.querySelectorAll('.md-tab');
+      var mPanels = document.querySelectorAll('.md-panel');
+      mTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('aria-controls');
+          mTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-primary', 'text-on-primary');
+            t.classList.add('text-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-primary', 'text-on-primary');
+          tab.classList.remove('text-on-surface-variant');
+          mPanels.forEach(function (p) {
+            if (p.id === targetId) p.classList.remove('hidden');
+            else p.classList.add('hidden');
+          });
+        });
+      });
+
+      var mStages = [
+        { hour: 'HOUR 00–04 · WORKFLOW AUDIT', title: 'Map Your Top 3 ROI Workflows', desc: '30-minute discovery call to match bottlenecks to our 48-agent library.' },
+        { hour: 'HOUR 04–16 · CUSTOMIZATION', title: 'Tailor Agents to Your SOPs', desc: 'Configure tone, approval thresholds, or isolated white-label client builds.' },
+        { hour: 'HOUR 16–36 · INTEGRATION', title: 'Wire CRM, ERP & Guardrails', desc: 'Connect HubSpot, SAP, Tally, and WhatsApp with 100+ safety dry runs.' },
+        { hour: 'HOUR 36–48 · DEPLOYMENT', title: 'Launch With Live Telemetry', desc: 'Go live in 48 hours with real-time execution logs and weekly tuning.' }
+      ];
+
+      var mStageBtns = document.querySelectorAll('.md-stage-btn');
+      mStageBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-md-stage'), 10);
+          var data = mStages[idx];
+          if (!data) return;
+          mStageBtns.forEach(function (b) {
+            b.setAttribute('aria-selected', 'false');
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          document.getElementById('md-stage-hour').textContent = data.hour;
+          document.getElementById('md-stage-title').textContent = data.title;
+          document.getElementById('md-stage-desc').textContent = data.desc;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
