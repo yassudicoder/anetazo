@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Mobi|Android|iPhone|iPod).*" }],
+      "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html"
+    },
+    { "source": "/", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
+    { "source": "/desktop", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
+    { "source": "/mobile", "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html" }
+  ]
+}
