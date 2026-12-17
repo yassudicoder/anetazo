@@ -1,11 +1,17 @@
 {
   "rewrites": [
     {
-      "source": "/",
+      "source": "/agents",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(Mobi|Android|iPhone|iPod).*" }],
       "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html"
     },
-    { "source": "/", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
+    { "source": "/agents", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
+    {
+      "source": "/agents/improved",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(Mobi|Android|iPhone|iPod).*" }],
+      "destination": "/anetazo_ai_homepage_graphite_emerald_mobile_lab.html"
+    },
+    { "source": "/agents/improved", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop_lab.html" },
     { "source": "/desktop", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
     { "source": "/mobile", "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html" }
   ]
