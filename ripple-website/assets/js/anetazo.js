@@ -1,6 +1,6 @@
-/* Anetazo home page behaviour: reveals, journey progress, stat counters,
-   search-typing demo and hero video handling. Everything degrades to fully
-   visible, static content if this file fails or motion is reduced. */
+/* Anetazo home page behaviour: scroll reveals and hero video handling.
+   Everything degrades to fully visible, static content if this file fails
+   or motion is reduced. */
 (function () {
   'use strict';
 
@@ -30,92 +30,6 @@
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     items.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- Journey timeline progress ---------- */
-  function initJourney() {
-    var timeline = document.querySelector('.az-timeline');
-    if (!timeline) return;
-    var progress = timeline.querySelector('.az-timeline-progress');
-    var chapters = [].slice.call(timeline.querySelectorAll('.az-chapter'));
-    var ticking = false;
-
-    function update() {
-      ticking = false;
-      var rect = timeline.getBoundingClientRect();
-      var anchor = window.innerHeight * 0.55;
-      var total = rect.height;
-      var filled = Math.max(0, Math.min(total, anchor - rect.top));
-      if (progress) progress.style.height = filled + 'px';
-      chapters.forEach(function (ch) {
-        var dot = ch.querySelector('.az-chapter-dot');
-        var r = (dot || ch).getBoundingClientRect();
-        ch.classList.toggle('is-active', r.top + r.height / 2 <= anchor);
-      });
-    }
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
-  }
-
-  /* ---------- Stat counters (final values are already in the HTML) ---------- */
-  function initCounters() {
-    var nums = [].slice.call(document.querySelectorAll('[data-az-count]'));
-    if (!nums.length || reduceMotion || !('IntersectionObserver' in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var el = entry.target;
-        io.unobserve(el);
-        var target = parseInt(el.getAttribute('data-az-count'), 10);
-        if (!isFinite(target)) return;
-        var start = null;
-        var duration = 1400;
-        el.textContent = '0';
-        function step(ts) {
-          if (start === null) start = ts;
-          var t = Math.min(1, (ts - start) / duration);
-          var eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = String(Math.round(target * eased));
-          if (t < 1) window.requestAnimationFrame(step);
-          else el.textContent = String(target);
-        }
-        window.requestAnimationFrame(step);
-      });
-    }, { threshold: 0.4 });
-    nums.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- Search typing demo in the SEO card ---------- */
-  function initTyping() {
-    var el = document.querySelector('[data-az-type]');
-    if (!el || reduceMotion) return;
-    var words;
-    try { words = JSON.parse(el.getAttribute('data-az-type')); } catch (e) { return; }
-    if (!words || !words.length) return;
-    var wi = 0, ci = words[0].length, deleting = true, pause = 1600;
-    function tick() {
-      var word = words[wi];
-      if (deleting) {
-        ci--;
-        el.textContent = word.slice(0, ci);
-        if (ci <= 0) { deleting = false; wi = (wi + 1) % words.length; }
-        setTimeout(tick, 28);
-      } else {
-        word = words[wi];
-        ci++;
-        el.textContent = word.slice(0, ci);
-        if (ci >= word.length) { deleting = true; setTimeout(tick, pause); }
-        else setTimeout(tick, 55);
-      }
-    }
-    setTimeout(tick, pause);
   }
 
   /* ---------- Hero video ----------
@@ -218,9 +132,6 @@
 
   ready(function () {
     initReveals();
-    initJourney();
-    initCounters();
-    initTyping();
     initHeroVideo();
     initYear();
   });
