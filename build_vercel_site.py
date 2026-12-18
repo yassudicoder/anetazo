@@ -1,11 +1,11 @@
-"""Assemble the password-protected preview site for the Vercel project "anetazo".
+"""Assemble the public preview site for the Vercel project "anetazo".
 
   /                  Anetazo group home page (ripple-website/index.html)
   /agents            Anetazo AI agents page (phones get the mobile build)
   /agents/improved   Motion-lab version of the agents page
   /desktop, /mobile  Older direct links to the agents page
 
-Routing and the password gate live in homepage/vercel.json and homepage/middleware.js.
+Routing lives in homepage/vercel.json.
 
     python build_vercel_site.py
     cd vercel-site && vercel deploy --prod
@@ -31,7 +31,7 @@ OUT.mkdir()
 
 shutil.copy2(HOME / 'index.html', OUT / 'index.html')
 shutil.copytree(HOME / 'assets', OUT / 'assets')
-for name in AGENT_PAGES + ['vercel.json', 'middleware.js', '.vercelignore']:
+for name in AGENT_PAGES + ['vercel.json', '.vercelignore']:
     shutil.copy2(AGENTS / name, OUT / name)
 shutil.copytree(AGENTS / '.vercel', OUT / '.vercel')  # project link
 
