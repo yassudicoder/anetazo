@@ -1,0 +1,26 @@
+{
+  "name": "anetazo-seo-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public landing page for the AutoSEO product, served at anetazo.vercel.app/seo. Cloned from Rohit94r/SEO-WEB (apps/web, commit 06c6ec5).",
+  "scripts": {
+    "dev": "next dev --port 3100",
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3"
+  }
+}
