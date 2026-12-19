@@ -293,6 +293,20 @@ h3 { letter-spacing: -0.025em; }
   line-height: 1.04;
   letter-spacing: -0.04em;
 }
+.az-head-link {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 2px;
+  border-bottom: 1px solid rgba(110, 231, 183, 0.45);
+  color: var(--az-accent-soft);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.25s;
+}
+.az-head-link:hover { color: var(--az-accent-soft); border-color: currentColor; }
+.az-head-link:hover::after { transform: translateX(3px); }
 .az-head-note {
   margin: 0;
   max-width: 32rem;
@@ -659,6 +673,7 @@ a.paragraph-tertiary:hover { color: var(--az-accent-soft); }
   .az-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 0 3rem 3rem; }
   .az-hj { max-width: 32rem; }
   .az-head { grid-template-columns: minmax(0, 1fr); align-items: start; margin-bottom: 2.75rem; }
+  .az-head-link { justify-self: start; }
   .az-about-grid { grid-template-columns: minmax(0, 1fr); }
   .az-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3.5rem; }
   .az-tile,
