@@ -16,7 +16,8 @@
     { "source": "/desktop", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
     { "source": "/mobile", "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html" }
   ],
-  "headers": [
-    { "source": "/seo/opengraph-image", "headers": [{ "key": "Content-Type", "value": "image/png" }] }
+  "redirects": [
+    { "source": "/seo", "destination": "https://seo.layerflow.dev/", "permanent": false },
+    { "source": "/seo/:path*", "destination": "https://seo.layerflow.dev/", "permanent": false }
   ]
 }
