@@ -14,4 +14,10 @@ news-coaching.jpg         https://images.unsplash.com/photo-1544367567-0f2fcb009
 news-lawyers.jpg          https://images.unsplash.com/photo-1505664194779-8beaceb93744
 journey-mumbai-*.jpg      https://images.unsplash.com/photo-1562979314-bee7453e911c  (Bandra-Worli Sea Link, Mumbai)
 
+Photos used on the Anetazo AI page (ai.html), same licence:
+ai-hero-*.jpg             https://images.unsplash.com/photo-1518770660439-4636190af475  (same circuit board as tile-ai)
+ai-custom-*.jpg           https://images.unsplash.com/photo-1521791136064-7986c2920216
+ai-how-*.jpg              https://images.unsplash.com/photo-1522071820081-009f0129c71c
+ai-world-*.jpg            https://images.unsplash.com/photo-1451187580459-43490279c0fa
+
 Hero videos: Mixkit (Mixkit License), see earlier notes.

@@ -2,7 +2,8 @@
 
   /                  Anetazo group home page (ripple-website/index.html)
   /agents            Anetazo AI agents page (phones get the mobile build)
-  /agents/improved   Motion-lab version of the agents page
+  /agents/improved   Anetazo AI page in the home page's design (ripple-website/ai.html, one responsive page)
+  /agents/lab        Earlier motion-lab version of the agents page
   /desktop, /mobile  Older direct links to the agents page
 
 Routing lives in homepage/vercel.json.
@@ -29,7 +30,8 @@ if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir()
 
-shutil.copy2(HOME / 'index.html', OUT / 'index.html')
+for name in ['index.html', 'ai.html']:
+    shutil.copy2(HOME / name, OUT / name)
 shutil.copytree(HOME / 'assets', OUT / 'assets')
 for name in AGENT_PAGES + ['vercel.json', '.vercelignore']:
     shutil.copy2(AGENTS / name, OUT / name)
