@@ -1,4 +1,4 @@
-# agents-pages: the older Anetazo AI agents page
+# anetazo-website/old-agents-page: the older Anetazo AI agents page
 
 This is the first version of the Anetazo AI agents page, in its "graphite emerald" design. The newer page is `anetazo-website/ai.html`, served at `/agents/improved`. This one is still live at `/agents`.
 

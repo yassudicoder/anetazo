@@ -1,11 +1,12 @@
 # anetazo-website: the Anetazo website
 
-This folder holds two static pages, written in plain HTML, CSS and JavaScript. There is no framework and no build step.
+Everything for the Anetazo website is in this folder. The pages are plain HTML, CSS and JavaScript, with no framework and no build step. The SEO website (AutoSEO) is a separate app in `seo-platform/` at the repo root.
 
 | File | Page | Address on the live site |
 | --- | --- | --- |
 | `index.html` | Anetazo group home page: the businesses, SEO websites, AI agents, investments, the journey and the contact section | `/` |
-| `ai.html` | Anetazo AI page: the agents, the workshop and runtime animations, the catalog and the blog | `/agents/improved` |
+| `ai.html` | Anetazo AI agents page (the new one): the agents, the workshop and runtime animations, the catalog and the blog | `/agents/improved` |
+| `old-agents-page/` | The first Anetazo AI agents page, desktop and mobile, plus its earlier "motion lab" version. It is still live. See [old-agents-page/README.md](old-agents-page/README.md). | `/agents`, `/agents/lab` |
 
 The home page is built on the **Ripple** Webflow template, with the Anetazo logo, fonts and colours on top. The AI page uses the same design.
 
@@ -27,6 +28,7 @@ assets/
   fonts/                    self-hosted fonts (Manrope, Source Code Pro and the template's fonts)
   media/                    template images the pages still use
   media/anetazo/            Anetazo photos, videos, logo and icons (licences in CREDITS.txt)
+old-agents-page/            the first agents page: one self-contained HTML file per version, plus build/
 ```
 
 Both pages use relative paths (`assets/...`, `index.html`, `ai.html`), so they work wherever they are opened: in VS Code Live Preview, from `dist/`, or on the live site.

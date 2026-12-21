@@ -2,7 +2,7 @@
 
 | Path | What it is |
 | --- | --- |
-| `build_site.py` | Builds the site: copies `anetazo-website/` and `agents-pages/` into one folder, `dist/` at the repo root. |
+| `build_site.py` | Builds the site: copies the pages and assets from `anetazo-website/` (including `old-agents-page/`) into one folder, `dist/` at the repo root. |
 | `vercel/` | Settings for Vercel, which hosts the site today: short addresses, redirects and ignore rules. See [vercel/README.md](vercel/README.md). |
 | `aws/` | Step-by-step guide for running the Anetazo website and AutoSEO on one AWS EC2 server. See [aws/README.md](aws/README.md). |
 

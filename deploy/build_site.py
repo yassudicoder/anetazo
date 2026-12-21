@@ -2,7 +2,7 @@
 
   /                  Anetazo group home page (anetazo-website/index.html)
   /agents/improved   Anetazo AI page in the home page's design (anetazo-website/ai.html)
-  /agents            Older Anetazo AI agents page (agents-pages/, phones get the mobile build)
+  /agents            Older Anetazo AI agents page (anetazo-website/old-agents-page/, phones get the mobile build)
   /agents/lab        Earlier motion-lab version of the agents page
   /desktop, /mobile  Older direct links to the agents page
   /seo               redirect to the AutoSEO site (code in seo-platform/, which runs as its own app)
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEBSITE = ROOT / 'anetazo-website'
-AGENTS = ROOT / 'agents-pages'
+AGENTS = WEBSITE / 'old-agents-page'
 VERCEL = ROOT / 'deploy' / 'vercel'
 OUT = ROOT / 'dist'
 

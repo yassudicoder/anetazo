@@ -1,22 +1,41 @@
 # Anetazo
 
-This repo holds everything for the Anetazo websites:
+This repo has **two websites, in two folders**:
 
-- the Anetazo group website (home page and the Anetazo AI page)
-- the older Anetazo AI agents page
-- AutoSEO, the SEO automation product
+| Folder | Website | Live address today |
+| --- | --- | --- |
+| **[anetazo-website/](anetazo-website/)** | **The Anetazo website.** It holds the new design: the home page, the Anetazo AI agents page and the booking form. The older agents page is in here too, in `old-agents-page/`. Plain HTML, CSS and JavaScript, with no build step. | https://anetazo.vercel.app |
+| **[seo-platform/](seo-platform/)** | **The SEO website, AutoSEO.** It holds the SEO landing page, the dashboard, the backend and the AI agents that do the SEO work. Next.js + FastAPI + Ollama + a Neon database, run with Docker. This folder is a copy of the `Rohit94r/SEO-WEB` repo. | https://seo.layerflow.dev |
 
-It also holds the build script and the guides for putting it all on a server.
+The other two folders are not websites:
 
-## What is in each folder
+| Folder | What it is |
+| --- | --- |
+| [deploy/](deploy/) | How to build and host: the build script, the Vercel settings and the **AWS server guide** ([deploy/aws/README.md](deploy/aws/README.md)). |
+| [archive/](archive/) | Old files that nothing uses: the original Ripple template pages, drafts, and the old anetazo.com files and screenshots. Safe to ignore. |
 
-| Folder | What it is | Where it is served | Read first |
-| --- | --- | --- | --- |
-| [anetazo-website/](anetazo-website/) | **The Anetazo website.** It has two pages: the home page (`index.html`) and the Anetazo AI page (`ai.html`). Both use plain HTML, CSS and JavaScript, so there is no build step. Both pages share the "Book a call / Book a demo" form. | `/` and `/agents/improved` | [anetazo-website/README.md](anetazo-website/README.md) |
-| [agents-pages/](agents-pages/) | **The older Anetazo AI agents page.** It comes in a desktop and a mobile version, plus an earlier "motion lab" version of each. | `/agents`, `/agents/lab` | [agents-pages/README.md](agents-pages/README.md) |
-| [seo-platform/](seo-platform/) | **AutoSEO**, the SEO automation app: a Next.js website and dashboard, a FastAPI backend, AI agents on Ollama, and a Neon Postgres database. Runs with Docker. This folder is a copy of the `Rohit94r/SEO-WEB` repo. | today: https://seo.layerflow.dev | [seo-platform/ABOUT-THIS-COPY.md](seo-platform/ABOUT-THIS-COPY.md), then [seo-platform/README.md](seo-platform/README.md) |
-| [deploy/](deploy/) | **How to build and host.** It contains the build script, the Vercel settings and the AWS server guide. | | [deploy/README.md](deploy/README.md), [deploy/aws/README.md](deploy/aws/README.md) |
-| [archive/](archive/) | **Old files that the live site does not use.** It holds the original Ripple template pages, drafts, the old anetazo.com files and screenshots. Keep them for reference, or delete them. | not served | [archive/README.md](archive/README.md) |
+## What is inside the two website folders
+
+```
+anetazo-website/                      THE ANETAZO WEBSITE
+  index.html                          home page                        →  /
+  ai.html                             Anetazo AI agents page (new)     →  /agents/improved
+  assets/                             styles, scripts, fonts, photos, videos (incl. the booking form)
+  old-agents-page/                    the first Anetazo AI agents page →  /agents, /agents/lab
+
+seo-platform/                         THE SEO WEBSITE (AutoSEO)
+  apps/web/                           the website people see: landing page + dashboard (Next.js)
+  apps/api/                           the backend and the AI agents (Python, FastAPI)
+  config/, prompts/                   the agents' settings and instructions
+  docker-compose.yml, Caddyfile       how it runs on a server
+  docs/                               its own documentation
+```
+
+Each folder has its own README.md with more detail:
+
+- [anetazo-website/README.md](anetazo-website/README.md)
+- [anetazo-website/old-agents-page/README.md](anetazo-website/old-agents-page/README.md)
+- [seo-platform/ABOUT-THIS-COPY.md](seo-platform/ABOUT-THIS-COPY.md), then [seo-platform/README.md](seo-platform/README.md)
 
 `dist/` is not in git. The build script creates it (see below) and it is the folder you upload.
 
