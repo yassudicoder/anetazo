@@ -29,7 +29,12 @@ assets/
   media/anetazo/            Anetazo photos, videos, logo and icons (licences in CREDITS.txt)
 ```
 
-`index.html` loads files with relative paths (`assets/...`). `ai.html` uses paths that start from the site root (`/assets/...`), because it is served at `/agents/improved`. Both pages must therefore sit at the root of the site, as `deploy/build_site.py` places them.
+Both pages use relative paths (`assets/...`, `index.html`, `ai.html`), so they work wherever they are opened: in VS Code Live Preview, from `dist/`, or on the live site.
+
+On the live site, `ai.html` is served at `/agents/improved`. From that address the browser asks for `/agents/assets/...` and `/agents/index.html`, so the host maps those back to the real files:
+
+- on Vercel, in `deploy/vercel/vercel.json`;
+- on the AWS server, in `seo-platform/Caddyfile`.
 
 ## The booking form
 

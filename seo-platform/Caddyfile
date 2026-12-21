@@ -53,7 +53,11 @@
 		path /agents/lab
 		header_regexp User-Agent (Mobi|Android|iPhone|iPod)
 	}
+	# ai.html uses relative links, so at /agents/improved it asks for /agents/assets/... and /agents/index.html
+	@agentsAssets path /agents/assets/*
+
 	route {
+		uri @agentsAssets strip_prefix /agents
 		rewrite @agentsMobile /anetazo_ai_homepage_graphite_emerald_mobile.html
 		rewrite @labMobile /anetazo_ai_homepage_graphite_emerald_mobile_lab.html
 		rewrite /agents /anetazo_ai_homepage_graphite_emerald_desktop.html
@@ -62,6 +66,8 @@
 		rewrite /desktop /anetazo_ai_homepage_graphite_emerald_desktop.html
 		rewrite /mobile /anetazo_ai_homepage_graphite_emerald_mobile.html
 	}
+
+	redir /agents/index.html / 302
 
 	# /seo goes to the AutoSEO app served above
 	@seo path /seo /seo/*

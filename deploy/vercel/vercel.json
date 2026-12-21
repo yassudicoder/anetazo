@@ -7,6 +7,7 @@
     },
     { "source": "/agents", "destination": "/anetazo_ai_homepage_graphite_emerald_desktop.html" },
     { "source": "/agents/improved", "destination": "/ai.html" },
+    { "source": "/agents/assets/:path*", "destination": "/assets/:path*" },
     {
       "source": "/agents/lab",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*(Mobi|Android|iPhone|iPod).*" }],
@@ -17,6 +18,7 @@
     { "source": "/mobile", "destination": "/anetazo_ai_homepage_graphite_emerald_mobile.html" }
   ],
   "redirects": [
+    { "source": "/agents/index.html", "destination": "/", "permanent": false },
     { "source": "/seo", "destination": "https://seo.layerflow.dev/", "permanent": false },
     { "source": "/seo/:path*", "destination": "https://seo.layerflow.dev/", "permanent": false }
   ]

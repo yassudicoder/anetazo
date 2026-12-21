@@ -35,4 +35,6 @@ The host maps short addresses to the files in `dist/`. The same rules are writte
 | `/agents` | `anetazo_ai_homepage_graphite_emerald_mobile.html` on phones, `..._desktop.html` otherwise | " | " |
 | `/agents/lab` | `..._mobile_lab.html` on phones, `..._desktop_lab.html` otherwise | " | " |
 | `/desktop`, `/mobile` | the desktop / mobile agents page | " | " |
+| `/agents/assets/...` | `assets/...` (asked for by `ai.html` when it is opened at `/agents/improved`, because its links are relative) | " | " |
+| `/agents/index.html` | redirect to `/` (the AI page's links back to the home page) | " | " |
 | `/seo` | redirect to AutoSEO | goes to `https://seo.layerflow.dev/` | goes to the AutoSEO domain on the same server |
