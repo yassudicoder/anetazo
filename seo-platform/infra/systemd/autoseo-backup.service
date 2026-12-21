@@ -1,0 +1,10 @@
+# Runs scripts/vps/backup.sh (pg_dump of the Neon database + uploaded images). Triggered daily by autoseo-backup.timer.
+# Neon's own point-in-time restore is the primary backup; this is the offsite/second copy.
+[Unit]
+Description=AutoSEO daily backup
+After=autoseo.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/autoseo
+ExecStart=/usr/bin/bash /opt/autoseo/scripts/vps/backup.sh

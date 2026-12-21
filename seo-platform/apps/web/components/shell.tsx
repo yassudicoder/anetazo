@@ -1,0 +1,524 @@
+"use client";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  Armchair,
+  Bell,
+  Building2,
+  Check,
+  Cpu,
+  ChevronDown,
+  ChevronsUpDown,
+  Database,
+  FileText,
+  HeartPulse,
+  Image as ImageIcon,
+  Home,
+  KeyRound,
+  LayoutGrid,
+  LogOut,
+  Map as MapIcon,
+  Menu,
+  Moon,
+  Play,
+  Plug,
+  Plus,
+  Receipt,
+  Rocket,
+  ScrollText,
+  Search,
+  Settings,
+  Shield,
+  Sun,
+  TrendingUp,
+  Users,
+  Webhook,
+  Workflow,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { get, post } from "@/lib/api";
+import { ago, titleCase } from "@/lib/format";
+import { useHealth } from "@/lib/hooks";
+import type { NotificationItem } from "@/lib/platform-ops-types";
+import type { Me } from "@/lib/types";
+import { useSwitchWorkspace, useWorkspace } from "@/lib/workspace";
+import { BrandLogo } from "./brand";
+import { CommandPalette } from "./command-palette";
+import { Kbd, cn } from "./ui";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  match?: string[];
+}
+interface NavGroup {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  items: NavItem[];
+  /** Rarely used groups start collapsed. */
+  collapsed?: boolean;
+}
+type NavEntry = NavItem | NavGroup;
+const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
+
+function buildNav(opts: { admin: boolean; onboarded: boolean }): NavEntry[] {
+  // Room-first: the SEO Room runs everything; agents live inside their rooms (no separate agents list).
+  const nav: NavEntry[] = [
+    { href: "/dashboard", label: "Home", icon: Home },
+    ...(opts.onboarded ? [] : [{ href: "/onboarding", label: "Finish setup", icon: Rocket }]),
+    { href: "/office", label: "Office", icon: Armchair },
+    { href: "/teams/seo", label: "SEO Room", icon: TrendingUp, match: ["/agents"] },
+    { href: "/teams/images", label: "Image Room", icon: ImageIcon },
+    { href: "/keyword-map", label: "Keyword Map", icon: MapIcon },
+    { href: "/content", label: "Content", icon: FileText },
+    { href: "/connections", label: "Connections", icon: Plug },
+    { href: "/datasets", label: "Datasets", icon: Database },
+    { href: "/runs", label: "Runs", icon: Play },
+  ];
+  nav.push({
+    key: "settings",
+    label: "Settings",
+    icon: Settings,
+    collapsed: true,
+    items: [
+      { href: "/settings/workspace", label: "Workspace", icon: Settings, match: ["/settings"] },
+      ...(opts.onboarded ? [{ href: "/settings/setup", label: "Edit setup", icon: Rocket }] : []),
+      { href: "/settings/members", label: "Members", icon: Users },
+      { href: "/settings/models", label: "Models", icon: Cpu },
+      { href: "/settings/usage", label: "Usage & plan", icon: Receipt },
+      { href: "/settings/audit", label: "Audit log", icon: ScrollText },
+      { href: "/pipelines", label: "Workflows (advanced)", icon: Workflow },
+      { href: "/developers", label: "API keys & SDK", icon: KeyRound },
+      { href: "/webhooks", label: "Webhooks", icon: Webhook },
+    ],
+  });
+  if (opts.admin)
+    nav.push({
+      key: "platform",
+      label: "Platform",
+      icon: Shield,
+      items: [
+        { href: "/admin", label: "Admin console", icon: Shield },
+        { href: "/platform", label: "Overview", icon: LayoutGrid },
+        { href: "/clients", label: "Clients", icon: Building2 },
+        { href: "/platform/health", label: "Health", icon: HeartPulse },
+      ],
+    });
+  return nav;
+}
+
+function useTheme(): [boolean, () => void] {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const toggle = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("lf-theme", next ? "dark" : "light");
+    } catch {
+      /* storage unavailable */
+    }
+    setDark(next);
+  };
+  return [dark, toggle];
+}
+
+function useOutside(open: boolean, close: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && close();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", onDoc);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+  return ref;
+}
+
+/* ---------------- Workspace switcher ---------------- */
+function WorkspaceSwitcher({ me }: { me: Me }) {
+  const ws = useWorkspace();
+  const switchTo = useSwitchWorkspace();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, () => setOpen(false));
+  const current = ws.workspaces.find((w) => w.slug === ws.slug);
+  const role = me.role ?? current?.role ?? me.user.role;
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="flex w-full items-center gap-2.5 rounded-2xl border border-line bg-surface px-2.5 py-2 text-left shadow-sm transition-colors hover:border-accent/40"
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[13px] font-semibold text-white" style={{ background: ws.brand }}>
+          {ws.name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[13px] leading-tight font-semibold text-ink">{ws.name}</span>
+          <span className="block truncate text-[11.5px] leading-tight text-muted">{titleCase(role ?? "member")}{me.support_access ? " · support access" : ""}</span>
+        </span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-muted" />
+      </button>
+      {open ? (
+        <div className="animate-in absolute top-full right-0 left-0 z-50 mt-1.5 rounded-xl border border-line bg-surface p-1 shadow-lg" role="listbox">
+          <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium text-muted">Workspaces</p>
+          <div className="max-h-72 overflow-y-auto">
+            {ws.workspaces.map((w) => (
+              <button
+                key={w.slug}
+                type="button"
+                role="option"
+                aria-selected={w.slug === ws.slug}
+                onClick={() => {
+                  setOpen(false);
+                  if (w.slug !== ws.slug) switchTo(w.slug);
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink hover:bg-surface-2"
+              >
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: w.brand_color }} />
+                <span className="min-w-0 flex-1 truncate">{w.name}</span>
+                {w.role ? <span className="text-[11px] text-muted">{titleCase(w.role)}</span> : null}
+                {w.slug === ws.slug ? <Check className="size-3.5 text-accent" /> : null}
+              </button>
+            ))}
+          </div>
+          {ws.isPlatformAdmin ? (
+            <>
+              <div className="my-1 h-px bg-line" />
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  router.push("/clients?new=1");
+                }}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink-2 hover:bg-surface-2 hover:text-ink"
+              >
+                <Plus className="size-3.5" /> New client workspace
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ---------------- Sidebar ---------------- */
+function Sidebar({ nav, pathname, onNavigate }: { nav: NavEntry[]; pathname: string; onNavigate?: () => void }) {
+  const allHrefs = useMemo(() => nav.flatMap((e) => (isGroup(e) ? e.items.map((i) => i.href) : [e.href])), [nav]);
+  const isActive = (item: NavItem) => {
+    if (item.href === "/dashboard") return pathname === "/dashboard";
+    if (pathname === item.href) return true;
+    if (item.match?.some((m) => pathname === m)) return true;
+    if (!pathname.startsWith(`${item.href}/`)) return false;
+    // a more specific nav entry wins (e.g. /settings/members over /settings)
+    return !allHrefs.some((h) => h !== item.href && h.startsWith(`${item.href}/`) && (pathname === h || pathname.startsWith(`${h}/`)));
+  };
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    try {
+      setOpenGroups(JSON.parse(localStorage.getItem("lf-nav") ?? "{}"));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const toggle = (key: string, current: boolean) => {
+    const next = { ...openGroups, [key]: !current };
+    setOpenGroups(next);
+    try {
+      localStorage.setItem("lf-nav", JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+  const link = (item: NavItem, nested: boolean) => {
+    const active = isActive(item);
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors duration-150",
+          nested && "pl-[38px]",
+          active
+            ? "bg-primary text-primary-foreground font-medium shadow-sm"
+            : "text-muted hover:bg-surface-2 hover:text-ink",
+        )}
+      >
+        {!nested ? <Icon className={cn("size-4 shrink-0", active ? "text-primary-foreground" : "text-muted group-hover:text-ink")} aria-hidden /> : null}
+        <span className="truncate">{item.label}</span>
+      </Link>
+    );
+  };
+  return (
+    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3" aria-label="Main">
+      {nav.map((e) => {
+        if (!isGroup(e)) return link(e, false);
+        const containsActive = e.items.some(isActive);
+        const open = containsActive || (openGroups[e.key] ?? !e.collapsed);
+        const Icon = e.icon;
+        return (
+          <div key={e.key} className="pt-0.5">
+            <button
+              type="button"
+              onClick={() => toggle(e.key, open)}
+              aria-expanded={open}
+              className="group flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] text-ink-2 transition-colors hover:bg-surface hover:text-ink"
+            >
+              <Icon className={cn("size-4 shrink-0", containsActive ? "text-accent" : "text-muted group-hover:text-ink-2")} aria-hidden />
+              <span className="flex-1 truncate text-left">{e.label}</span>
+              <ChevronDown className={cn("size-3.5 text-muted transition-transform", !open && "-rotate-90")} aria-hidden />
+            </button>
+            {open ? <div className="relative mt-0.5 space-y-0.5 before:absolute before:top-1 before:bottom-1 before:left-[20px] before:w-px before:bg-line-strong">{e.items.map((i) => link(i, true))}</div> : null}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ModelStatus() {
+  const { data, isError } = useHealth();
+  const model = data?.checks.model;
+  const ok = !isError && model?.status === "ok";
+  return (
+    <div className="flex items-center gap-2 text-[11.5px] text-muted" title={model?.detail ?? (isError ? "Health endpoint unreachable" : undefined)}>
+      <span className={cn("size-1.5 rounded-full", ok ? "bg-ok" : model ? "bg-warn" : "bg-muted")} />
+      <span className="truncate">{model ? `${model.provider} · ${ok ? "model ready" : model.status}` : isError ? "Model status unknown" : "Checking model…"}</span>
+    </div>
+  );
+}
+
+/* ---------------- Notifications ---------------- */
+function NotificationBell() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, () => setOpen(false));
+  const q = useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => get<{ items: NotificationItem[]; unread: number }>("/notifications"),
+    refetchInterval: 15_000,
+    retry: false,
+  });
+  const unread = q.data?.unread ?? 0;
+  const markAll = async () => {
+    try {
+      const r = await post<{ items: NotificationItem[]; unread: number }>("/notifications/read-all");
+      qc.setQueryData(["notifications"], r);
+    } catch {
+      /* ignore */
+    }
+  };
+  const tone: Record<NotificationItem["kind"], string> = { approval_needed: "bg-warn", run_failed: "bg-bad", quota: "bg-warn", connection_error: "bg-bad", info: "bg-info" };
+  return (
+    <div className="relative" ref={ref}>
+      <button type="button" onClick={() => setOpen((o) => !o)} className="relative rounded-lg p-2 text-ink-2 hover:bg-surface-2 hover:text-ink" aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}>
+        <Bell className="size-4" />
+        {unread ? <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-bad px-1 text-[10px] leading-4 font-semibold text-white tabular">{unread > 9 ? "9+" : unread}</span> : null}
+      </button>
+      {open ? (
+        <div className="animate-in absolute right-0 z-50 mt-1.5 w-[360px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+            <p className="text-[13px] font-semibold text-ink">Notifications</p>
+            <button type="button" onClick={markAll} disabled={!unread} className="text-xs text-accent hover:underline disabled:text-muted disabled:no-underline">
+              Mark all read
+            </button>
+          </div>
+          <div className="max-h-[420px] overflow-y-auto">
+            {q.isPending ? <p className="px-4 py-6 text-center text-[13px] text-muted">Loading…</p> : null}
+            {q.isError ? <p className="px-4 py-6 text-center text-[13px] text-muted">Notifications are unavailable.</p> : null}
+            {q.data && !q.data.items.length ? <p className="px-4 py-8 text-center text-[13px] text-muted">You&apos;re all caught up.</p> : null}
+            {q.data?.items.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  if (n.link) router.push(n.link);
+                }}
+                className="flex w-full gap-3 border-b border-line px-4 py-3 text-left last:border-0 hover:bg-surface-2"
+              >
+                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-line-strong" : tone[n.kind])} />
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block text-[13px]", n.read ? "text-ink-2" : "font-medium text-ink")}>{n.title}</span>
+                  <span className="mt-0.5 line-clamp-2 block text-xs text-muted">{n.body}</span>
+                  <span className="mt-1 block text-[11px] text-muted">{ago(n.at)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function UserMenu({ me }: { me: Me }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, () => setOpen(false));
+  const logout = async () => {
+    try {
+      await post("/auth/logout");
+    } finally {
+      // A full navigation discards the in-memory query cache; clearing it here
+      // would refetch active queries after the session cookie has been deleted.
+      window.location.replace("/login");
+    }
+  };
+  return (
+    <div className="relative" ref={ref}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} className="flex items-center gap-2 rounded-lg p-1 hover:bg-surface-2" aria-label="Account">
+        <span className="flex size-8 items-center justify-center rounded-full bg-primary text-[12px] font-semibold text-primary-foreground ring-2 ring-surface">{(me.user.name || me.user.email)[0]?.toUpperCase()}</span>
+      </button>
+      {open ? (
+        <div role="menu" className="animate-in absolute right-0 z-50 mt-1.5 w-60 rounded-xl border border-line bg-surface p-1 shadow-lg">
+          <div className="px-3 py-2">
+            <p className="truncate text-[13px] font-medium text-ink">{me.user.name}</p>
+            <p className="truncate text-xs text-muted">{me.user.email}</p>
+          </div>
+          <div className="my-1 h-px bg-line" />
+          <Link role="menuitem" href="/settings/workspace" className="block rounded-lg px-3 py-1.5 text-[13px] text-ink hover:bg-surface-2" onClick={() => setOpen(false)}>
+            Workspace settings
+          </Link>
+          <button
+            role="menuitem"
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] text-ink hover:bg-surface-2 disabled:opacity-50"
+          >
+            <LogOut className="size-3.5" /> Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function AppShell({ me, children }: { me: Me; children: ReactNode }) {
+  const pathname = usePathname();
+  const [dark, toggleTheme] = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const ws = useWorkspace();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => setMobileNav(false), [pathname]);
+  const onboarded = Boolean(me.tenant.onboarding_completed_at);
+  const nav = useMemo(() => buildNav({ admin: ws.isPlatformAdmin, onboarded }), [ws, onboarded]);
+
+  const sidebarInner = (
+    <>
+      <div className="flex items-center px-4 pt-4 pb-3">
+        <Link
+          href="/dashboard"
+          aria-label="AutoSEO home"
+          onClick={() => setMobileNav(false)}
+          className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+        >
+          <BrandLogo animated />
+        </Link>
+      </div>
+      <div className="px-3 pb-1">
+        <WorkspaceSwitcher me={me} />
+      </div>
+      <Sidebar nav={nav} pathname={pathname} onNavigate={() => setMobileNav(false)} />
+      {!onboarded && pathname !== "/onboarding" ? (
+        <div className="px-3 pb-3">
+          <Link
+            href="/onboarding"
+            onClick={() => setMobileNav(false)}
+            className="group block rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:bg-surface-3"
+          >
+            <div className="flex items-center gap-2">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Rocket className="size-3.5" aria-hidden />
+              </span>
+              <span className="text-[13px] font-semibold text-ink">Finish your setup</span>
+            </div>
+            <span className="mt-2 block text-[12px] leading-relaxed text-muted">One-time setup: your website, consent and automation choices.</span>
+            <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-ink">Open setup <ArrowRight className="size-3" /></span>
+          </Link>
+        </div>
+      ) : null}
+      <div className="border-t border-line px-4 py-3">
+        <ModelStatus />
+      </div>
+    </>
+  );
+
+  return (
+    <div className="lf-accent as-aurora flex min-h-screen flex-col" style={{ "--brand": ws.brand } as CSSProperties}>
+      {me.support_access ? (
+        <div className="flex h-8 items-center justify-center gap-2 bg-warn-soft px-4 text-[12.5px] text-warn">
+          <Shield className="size-3.5" /> Support access · read-only. Your visit is recorded in this workspace&apos;s audit log.
+        </div>
+      ) : null}
+      <div className="flex min-h-0 flex-1">
+        <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-line bg-surface md:flex">{sidebarInner}</aside>
+        {mobileNav ? (
+          <div className="fixed inset-0 z-[75] md:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMobileNav(false)}>
+            <div className="absolute inset-0 bg-black/30" onClick={() => setMobileNav(false)} />
+            <aside className="animate-in absolute inset-y-0 left-0 flex w-[272px] flex-col border-r border-line bg-bg shadow-lg">
+              <button type="button" className="absolute top-3 right-3 rounded-lg p-1.5 text-muted hover:bg-surface-2" onClick={() => setMobileNav(false)} aria-label="Close menu">
+                <X className="size-4" />
+              </button>
+              {sidebarInner}
+            </aside>
+          </div>
+        ) : null}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-line/70 bg-bg/80 px-4 backdrop-blur-md md:px-6">
+            <button type="button" onClick={() => setMobileNav(true)} className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2 md:hidden" aria-label="Open menu">
+              <Menu className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="flex h-9 w-full min-w-0 max-w-sm items-center gap-2 rounded-full border border-line bg-surface px-4 text-[13px] text-muted shadow-sm transition-colors hover:border-accent/40"
+              aria-label="Search (Ctrl+K)"
+            >
+              <Search className="size-3.5" />
+              <span className="flex-1 truncate text-left">Search pages, agents, runs…</span>
+              <Kbd>⌘K</Kbd>
+            </button>
+            <div className="ml-auto flex items-center gap-1">
+              <NotificationBell />
+              <button type="button" onClick={toggleTheme} className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink" aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title="Toggle theme">
+                {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              </button>
+              <UserMenu me={me} />
+            </div>
+          </header>
+          <main key={pathname} className="as-fade-up min-w-0 flex-1 px-4 py-5 md:px-7 md:py-6">{children}</main>
+        </div>
+      </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </div>
+  );
+}

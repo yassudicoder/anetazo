@@ -1,1 +1,7 @@
+# Build output of deploy/build_site.py (and the old build folder name)
+dist/
 vercel-site/
+
+# Local tool output
+.playwright-mcp/
+__pycache__/

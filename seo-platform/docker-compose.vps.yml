@@ -1,0 +1,46 @@
+# VPS override: run behind the existing shared Caddy (ports 80/443 already taken).
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml --env-file .env --profile local-db up -d --build
+services:
+  caddy:
+    profiles: ["standalone-caddy"]
+
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  web:
+    container_name: seoweb-web
+    restart: unless-stopped
+    networks:
+      - default
+      - layerflow_edge
+
+  api:
+    container_name: seoweb-api
+    restart: unless-stopped
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://layerflow-agents-ollama-1:11434}
+    networks:
+      - default
+      - layerflow_edge
+      - layerflow-agents_default
+
+  worker:
+    container_name: seoweb-worker
+    restart: unless-stopped
+    environment:
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://layerflow-agents-ollama-1:11434}
+    networks:
+      - default
+      - layerflow-agents_default
+
+  # Reuse the Ollama already hosted on this VPS.
+  ollama:
+    profiles: ["local-model"]
+
+networks:
+  layerflow_edge:
+    external: true
+  layerflow-agents_default:
+    external: true

@@ -1,0 +1,81 @@
+# Automatic HTTPS for $DOMAIN (Let's Encrypt). With DOMAIN=localhost Caddy serves a local cert.
+# Point an A record for $DOMAIN at the VPS IP before the first start.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Dashboard API, public API (client websites + widget) and the local staging site go to FastAPI.
+	# flush_interval -1 so SSE progress streams immediately.
+	@api path /api/* /site/*
+	handle @api {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	# The embeddable assistant is loaded by client websites: cache it, allow any origin.
+	@widget path /widget.js
+	header @widget {
+		Cache-Control "public, max-age=3600"
+		Access-Control-Allow-Origin "*"
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+# ---------------------------------------------------------------------------------------------------
+# Anetazo website. Added in the anetazo repo; not part of the upstream SEO-WEB code.
+# Serves the static site that `python deploy/build_site.py` builds into dist/ at the repo root, mounted
+# at /srv/anetazo by docker-compose.yml. Set SITE_DOMAIN in .env (for example anetazo.com) and point its
+# A record at this server. Without SITE_DOMAIN it answers only on site.localhost, which is harmless.
+{$SITE_DOMAIN:site.localhost} {
+	root * /srv/anetazo
+	encode zstd gzip
+
+	# The same pretty URLs as deploy/vercel/vercel.json
+	@agentsMobile {
+		path /agents
+		header_regexp User-Agent (Mobi|Android|iPhone|iPod)
+	}
+	@labMobile {
+		path /agents/lab
+		header_regexp User-Agent (Mobi|Android|iPhone|iPod)
+	}
+	route {
+		rewrite @agentsMobile /anetazo_ai_homepage_graphite_emerald_mobile.html
+		rewrite @labMobile /anetazo_ai_homepage_graphite_emerald_mobile_lab.html
+		rewrite /agents /anetazo_ai_homepage_graphite_emerald_desktop.html
+		rewrite /agents/lab /anetazo_ai_homepage_graphite_emerald_desktop_lab.html
+		rewrite /agents/improved /ai.html
+		rewrite /desktop /anetazo_ai_homepage_graphite_emerald_desktop.html
+		rewrite /mobile /anetazo_ai_homepage_graphite_emerald_mobile.html
+	}
+
+	# /seo goes to the AutoSEO app served above
+	@seo path /seo /seo/*
+	redir @seo https://{$DOMAIN:localhost}/ 302
+
+	# Vercel deploy files that the build copies along; never serve them
+	@private path /vercel.json /.vercelignore /.vercel/*
+	respond @private 404
+
+	file_server
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}

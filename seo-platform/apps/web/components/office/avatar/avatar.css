@@ -1,0 +1,135 @@
+/* Avatar outfits and work loops for the office floor plan and info panel.
+   Copied from the landing page (components/landing/ap/ap.css) with the scope changed from .ap-root to .ow. */
+
+/* ---------- agent avatars: profession looks + work loops ----------
+   Rest pose = the job already done. The loop plays while an .av-host ancestor is
+   hovered/focused, or marked .is-on (touch, modal) / .on (run scene). */
+.ow .av-arm-l{ transform-origin: 58px 75px; }
+.ow .av-arm-r{ transform-origin: 82px 75px; }
+.ow .av-head{ transform-origin: 70px 64px; }
+.ow .m-scan :is(.av-head, .av-arm, .av-binos){ transform-origin: 70px 72px; }
+.ow .av-fx{ transform-box: fill-box; transform-origin: center; }
+.ow .av-pv{ transform-box: view-box; }
+.ow .av-hide{ opacity: 0; }
+.ow .av-draw, .ow .av-d2, .ow .av-d3{ stroke-dasharray: 1 1; }
+.ow .av-t{ font-family: var(--ow-mono); font-size: 4.6px; font-weight: 600; fill: var(--ow-ink); text-anchor: middle; }
+.ow .av-tw{ fill: #fff; }
+.ow .av-th{ font-family: var(--ow-hand); font-size: 9px; font-weight: 700; }
+.ow .av-clap{ transform: rotate(-16deg); }
+
+@keyframes av-p1{ 0%, 4%{ opacity: 0; transform: scale(.4); } 14%{ opacity: 1; transform: scale(1.12); } 20%, 90%{ opacity: 1; transform: scale(1); } 100%{ opacity: 0; transform: scale(1); } }
+@keyframes av-p2{ 0%, 34%{ opacity: 0; transform: scale(.4); } 44%{ opacity: 1; transform: scale(1.12); } 50%, 90%{ opacity: 1; transform: scale(1); } 100%{ opacity: 0; transform: scale(1); } }
+@keyframes av-p3{ 0%, 64%{ opacity: 0; transform: scale(.4); } 74%{ opacity: 1; transform: scale(1.12); } 80%, 90%{ opacity: 1; transform: scale(1); } 100%{ opacity: 0; transform: scale(1); } }
+@keyframes av-d1{ 0%, 4%{ stroke-dashoffset: 1; opacity: 1; } 28%, 90%{ stroke-dashoffset: 0; opacity: 1; } 100%{ stroke-dashoffset: 0; opacity: 0; } }
+@keyframes av-d2{ 0%, 34%{ stroke-dashoffset: 1; opacity: 1; } 58%, 90%{ stroke-dashoffset: 0; opacity: 1; } 100%{ stroke-dashoffset: 0; opacity: 0; } }
+@keyframes av-d3{ 0%, 64%{ stroke-dashoffset: 1; opacity: 1; } 86%, 90%{ stroke-dashoffset: 0; opacity: 1; } 100%{ stroke-dashoffset: 0; opacity: 0; } }
+@keyframes av-grow{ 0%{ transform: scaleY(.08); } 30%{ transform: scaleY(1.06); } 38%, 100%{ transform: scaleY(1); } }
+@keyframes av-flash{ 0%{ opacity: 0; transform: scale(.4); } 8%{ opacity: 1; transform: scale(1.15); } 22%, 100%{ opacity: 0; transform: scale(1.4); } }
+@keyframes av-ripple{ 0%, 36%{ opacity: 0; transform: scale(.3); } 40%{ opacity: .9; } 80%, 100%{ opacity: 0; transform: scale(2.4); } }
+@keyframes av-drop{ 0%{ opacity: 0; transform: translateY(-16px); } 10%{ opacity: 1; } 34%{ transform: translateY(0) scale(1.12, .84); } 42%{ transform: translateY(-3px) scale(.96, 1.05); } 50%, 100%{ opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes av-spin{ to{ transform: rotate(360deg); } }
+@keyframes av-spinx{ 0%, 100%{ transform: scaleX(1); } 50%{ transform: scaleX(.08); } }
+@keyframes av-blink2{ 0%, 49%{ opacity: 1; } 50%, 100%{ opacity: .15; } }
+@keyframes av-out{ from, to{ opacity: 0; } }
+@keyframes av-scroll{ to{ transform: translateY(-10.4px); } }
+@keyframes av-fall{ 0%{ opacity: 0; transform: translateY(0) rotate(-10deg); } 8%{ opacity: 1; } 45%{ opacity: 1; transform: translateY(52px) rotate(6deg); } 52%, 100%{ opacity: 0; transform: translateY(52px) rotate(6deg); } }
+@keyframes av-fly{ 0%{ opacity: 1; transform: none; } 12%{ transform: translate(-2px, 2px) rotate(6deg); } 50%{ opacity: 0; transform: translate(24px, -36px) rotate(-14deg) scale(.7); } 51%, 70%{ opacity: 0; transform: translateY(6px) scale(.6); } 85%, 100%{ opacity: 1; transform: none; } }
+@keyframes av-c1{ 0%, 4%{ opacity: 1; transform: translate(0, 0); } 17%{ transform: translate(calc(var(--dx) * .5), -22px); } 30%, 90%{ opacity: 1; transform: translate(var(--dx), var(--dy)); } 100%{ opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes av-c2{ 0%, 34%{ opacity: 1; transform: translate(0, 0); } 47%{ transform: translate(calc(var(--dx) * .5), -22px); } 60%, 90%{ opacity: 1; transform: translate(var(--dx), var(--dy)); } 100%{ opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes av-c3{ 0%, 62%{ opacity: 1; transform: translate(0, 0); } 75%{ transform: translate(calc(var(--dx) * .5), -22px); } 88%, 92%{ opacity: 1; transform: translate(var(--dx), var(--dy)); } 100%{ opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes av-suck{ 0%{ opacity: 0; transform: none; } 10%{ opacity: 1; transform: none; } 60%{ opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.35); } 68%, 100%{ opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.35); } }
+@keyframes av-flip{ 0%{ opacity: 1; transform: scaleX(1); } 45%{ opacity: 1; transform: scaleX(-1); } 55%, 100%{ opacity: 0; transform: scaleX(-1); } }
+@keyframes av-scanl{ 0%{ opacity: 0; transform: translateY(0); } 8%{ opacity: 1; } 45%{ opacity: 1; transform: translateY(13px); } 52%, 100%{ opacity: 0; transform: translateY(13px); } }
+@keyframes av-swing{ 0%, 50%{ transform: rotate(0); } 58%{ transform: rotate(-22deg); } 68%{ transform: rotate(14deg); } 78%{ transform: rotate(-7deg); } 88%{ transform: rotate(3deg); } 100%{ transform: rotate(0); } }
+@keyframes av-clap{ 0%, 40%{ transform: rotate(-28deg); } 50%, 100%{ transform: rotate(0); } }
+@keyframes av-shake{ 0%, 52%, 100%{ transform: rotate(0); } 6%{ transform: rotate(-12deg); } 14%{ transform: rotate(12deg); } 22%{ transform: rotate(-10deg); } 30%{ transform: rotate(10deg); } 38%{ transform: rotate(-6deg); } 46%{ transform: rotate(4deg); } }
+@keyframes av-buzz{ 0%, 100%{ opacity: 0; } 6%, 42%{ opacity: 1; } 50%{ opacity: 0; } }
+@keyframes av-turn{ 0%, 100%{ transform: rotate(0); } 30%{ transform: rotate(-32deg); } 60%{ transform: rotate(22deg); } }
+@keyframes av-glow{ 0%{ opacity: 0; } 10%{ opacity: .8; } 14%{ opacity: .1; } 22%{ opacity: .9; } 26%{ opacity: .3; } 34%, 88%{ opacity: .85; } 100%{ opacity: 0; } }
+@keyframes av-bulb{ 0%, 100%{ fill: #fef9c3; } 10%{ fill: #fde047; } 14%{ fill: #fef9c3; } 22%, 88%{ fill: #fde047; } }
+@keyframes av-rays{ 0%, 30%{ opacity: 0; transform: scale(.6); } 40%, 88%{ opacity: 1; transform: scale(1); } 100%{ opacity: 0; transform: scale(1); } }
+@keyframes av-eject{ 0%, 14%{ opacity: 0; transform: translate(-20px, 16px) scale(.3) rotate(-14deg); } 40%, 100%{ opacity: 1; transform: none; } }
+@keyframes av-verdict{ 0%, 50%{ opacity: 0; transform: scale(.3); } 56%{ opacity: 1; transform: scale(1.18); } 62%, 92%{ opacity: 1; transform: scale(1); } 100%{ opacity: 0; transform: scale(1); } }
+@keyframes av-impact{ 0%, 49%{ opacity: 0; transform: scale(.6); } 52%{ opacity: 1; transform: scale(1); } 66%, 100%{ opacity: 0; transform: scale(1.2); } }
+@keyframes av-ping{ 0%, 100%{ transform: scale(1); } 50%{ transform: scale(1.35); } }
+@keyframes av-glint{ 0%, 60%, 100%{ opacity: 1; } 70%{ opacity: .1; } 80%{ opacity: 1; } }
+@keyframes av-point{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(7deg); } }
+@keyframes av-sweep{ 0%, 100%{ transform: rotate(0); } 30%{ transform: rotate(-11deg); } 62%{ transform: rotate(-3deg); } 80%{ transform: rotate(-8deg); } }
+@keyframes av-write{ 0%{ transform: rotate(9deg); } 12%{ transform: rotate(7deg); } 22%{ transform: rotate(8deg); } 34%{ transform: rotate(5deg); } 44%{ transform: rotate(6deg); } 56%{ transform: rotate(3deg); } 66%{ transform: rotate(4deg); } 78%{ transform: rotate(0); } 90%, 100%{ transform: rotate(9deg); } }
+@keyframes av-nod{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(-3deg) translateY(.6px); } }
+@keyframes av-raise{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(-5deg); } }
+@keyframes av-crank{ 0%, 100%{ transform: rotate(0); } 45%{ transform: rotate(-14deg); } 60%{ transform: rotate(-12deg); } }
+@keyframes av-wave{ 0%, 100%{ transform: rotate(0); } 25%{ transform: rotate(-13deg); } 50%{ transform: rotate(5deg); } 75%{ transform: rotate(-13deg); } }
+@keyframes av-pick{ 0%, 100%{ transform: rotate(0); } 38%{ transform: rotate(-15deg); } 52%{ transform: rotate(3deg); } 58%{ transform: rotate(0); } }
+@keyframes av-gavel{ 0%, 100%{ transform: rotate(0); } 28%{ transform: rotate(-30deg); } 42%{ transform: rotate(-34deg); } 50%{ transform: rotate(0); } 54%{ transform: rotate(-4deg); } 58%{ transform: rotate(0); } }
+@keyframes av-scan{ from{ transform: rotate(-4deg); } to{ transform: rotate(4deg); } }
+@keyframes av-joinL{ 0%, 100%{ transform: translateX(0); } 28%, 80%{ transform: translateX(3px); } }
+@keyframes av-joinR{ 0%, 100%{ transform: translateX(0); } 28%, 80%{ transform: translateX(-3px); } }
+@keyframes av-tick{ 0%, 100%{ transform: rotate(0); } 30%{ transform: rotate(5deg); } 50%{ transform: rotate(1deg); } 70%{ transform: rotate(-3deg); } }
+@keyframes av-lift{ 0%, 100%{ transform: rotate(0); } 25%, 52%{ transform: rotate(9deg); } 64%{ transform: rotate(-1deg); } 70%{ transform: rotate(0); } }
+@keyframes av-throw{ 0%, 100%{ transform: rotate(0); } 10%{ transform: rotate(9deg); } 22%{ transform: rotate(-12deg); } 40%{ transform: rotate(0); } }
+@keyframes av-typeL{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(-4deg); } }
+@keyframes av-typeR{ 0%, 100%{ transform: rotate(0); } 50%{ transform: rotate(4deg); } }
+@keyframes av-ext{ 0%, 100%{ transform: rotate(0); } 15%{ transform: rotate(5deg); } 30%{ transform: rotate(0); } }
+
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-pop{ animation: av-p1 var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-p2{ animation: av-p2 var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-p3{ animation: av-p3 var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-draw{ animation: av-d1 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-d2{ animation: av-d2 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-d3{ animation: av-d3 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-grow{ animation: av-grow var(--av-t, 2.4s) cubic-bezier(.2, .8, .3, 1) infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-flash{ animation: av-flash var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-ripple{ animation: av-ripple var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-drop{ animation: av-drop var(--av-t, 2.4s) ease-in infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-spin{ animation: av-spin 3s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-spin-r{ animation: av-spin 2s linear infinite reverse; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-sweep{ animation: av-spin 2s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-spinx{ animation: av-spinx 1.6s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-blinkfx{ animation: av-blink2 .9s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-scroll{ animation: av-scroll 1.4s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-fall{ animation: av-fall var(--av-t, 2.4s) ease-in infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-fly{ animation: av-fly var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-c1{ animation: av-c1 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-c2{ animation: av-c2 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-c3{ animation: av-c3 var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-cell{ animation: av-out var(--av-t, 2.4s) linear infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-suck{ animation: av-suck var(--av-t, 2.4s) ease-in infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-flip{ animation: av-flip 1.8s ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-scanl{ animation: av-scanl var(--av-t, 2.4s) ease-in-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-swing{ animation: av-swing var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-clap{ animation: av-clap 1.2s cubic-bezier(.7, 0, .3, 1) infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-ring{ animation: av-shake 1.6s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-buzz{ animation: av-buzz 1.6s linear infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-turn{ animation: av-turn 1.6s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-glow{ animation: av-glow var(--av-t, 2.4s) linear infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-bulb{ animation: av-bulb var(--av-t, 2.4s) linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-rays{ animation: av-rays var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-eject{ animation: av-eject var(--av-t, 2.4s) cubic-bezier(.2, .8, .3, 1) infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-verdict{ animation: av-verdict var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-impact{ animation: av-impact var(--av-t, 2.4s) ease-out infinite both; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-ping{ animation: av-ping 1s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .av-glint{ animation: av-glint 1.3s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-ant .av-ant{ animation: av-blink2 .8s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-lamp .av-lamp{ animation: av-glint .7s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-point .av-arm-l{ animation: av-point 1.2s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-sweep .av-arm-r{ animation: av-sweep var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-write .av-arm-r{ animation: av-write 1.2s linear infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-nod .av-head{ animation: av-nod 1.8s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-raise .av-arm-r{ animation: av-raise 1.2s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-crank .av-arm-r{ animation: av-crank 1.2s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-wave .av-arm-r{ animation: av-wave 1s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-pick .av-arm-r{ animation: av-pick var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-gavel .av-arm-r{ animation: av-gavel var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-scan :is(.av-head, .av-arm, .av-binos){ animation: av-scan 1.3s ease-in-out infinite alternate; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-link .av-arm-l{ animation: av-joinL var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-link .av-arm-r{ animation: av-joinR var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-tick .av-arm-r{ animation: av-tick .8s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-lift .av-arm-l{ animation: av-lift var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-throw .av-arm-r{ animation: av-throw var(--av-t, 2.4s) ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-type .av-arm-l{ animation: av-typeL .45s ease-in-out infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-type .av-arm-r{ animation: av-typeR .45s ease-in-out .22s infinite; }
+.ow .av-host:is(:hover, :focus-visible, .is-on, .on) .m-ext .av-arm-l{ animation: av-ext 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce){
+  .ow .av, .ow .av *{ animation: none !important; }
+  }

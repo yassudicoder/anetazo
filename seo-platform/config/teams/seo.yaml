@@ -1,0 +1,374 @@
+# SEO Room: the flagship team. Every primary agent below runs as its listed sub-agent steps (the client can switch
+# optional steps off per workspace). "@self" is the primary agent's own runner (aggregation / final decisions).
+# Rules first, model second: counting, scoring, matrix expansion and validation are deterministic Python.
+key: seo
+name: SEO Room
+order: 1
+color: "#6d4aff"
+icon: TrendingUp
+tagline: Understands your business first, then keywords, blogs with real sources, safe metadata and verified publishing.
+description: >
+  The SEO team first understands the business (product, shop, local business, college…) and switches off what does not
+  fit it, audits the site, turns cities × courses into a keyword map for city-based businesses, writes
+  evidence-backed blogs with licensed images, builds metadata and JSON-LD, plans internal links, publishes after
+  approval and verifies the live page. It never promises rankings: it reports coverage, freshness and measurements.
+
+agents:
+  - business_profile
+  - site_crawler
+  - geo_location
+  - keyword_locale
+  - topic_finder
+  - blog_writer
+  - image_agent
+  - seo_applier
+  - schema_agent
+  - internal_linking
+  - publisher_verifier
+  - growth_advisor
+  - competitor_watch
+  - backlink_monitor
+  - video_maker
+
+compositions:
+  business_profile:
+    - sitemap_read
+    - page_fetch
+    - html_extract
+    - "@self"
+  site_crawler:
+    - sitemap_read
+    - page_fetch
+    - {use: geo_audit, on_error: skip}
+    - "@self"
+  geo_location:
+    - sitemap_read
+    - "@self"
+  keyword_locale:
+    - {use: local_facts, on_error: skip}
+    - keyword_expand
+    - intent_classify
+    - {use: competitor_terms, enabled: false, on_error: skip}
+    - "@self"
+  topic_finder:
+    - {use: gsc_insights, on_error: skip}
+    - {use: topic_ideas, on_error: skip}
+    - {use: rss_read, on_error: skip}
+    - {use: url_collect, on_error: skip}
+    - {use: html_extract, on_error: skip}
+    - topic_rank
+    - "@self"
+  blog_writer:
+    - {use: evidence_build, locked: true}
+    - {use: brief_build, on_error: skip}
+    - outline_build
+    - {use: title_generate, on_error: skip}
+    - section_write
+    - {use: draft_polish, on_error: skip}
+    - {use: claim_verify, locked: true}
+    - {use: citability_check, on_error: skip}
+    - "@self"
+  image_agent:
+    - image_search
+    - alt_text_write
+    - image_insert
+    - "@self"
+  seo_applier:
+    - {use: meta_build, locked: true}
+    - {use: code_patch_build, on_error: skip}
+    - "@self"
+  schema_agent:
+    - jsonld_build
+    - "@self"
+  internal_linking:
+    - {use: sitemap_read, on_error: skip}
+    - {use: page_fetch, on_error: skip}
+    - "@self"
+  publisher_verifier:
+    - publish_dispatch
+    - live_verify
+    - {use: report_summarize, on_error: skip}
+  growth_advisor:
+    - "@self"
+    - {use: report_summarize, on_error: skip}
+  competitor_watch:
+    - "@self"
+  backlink_monitor:
+    - "@self"
+  video_maker:
+    - "@self"
+
+# Created in the workspace when the team is activated (never filled with invented rows).
+datasets:
+  - slug: seo-keyword-map
+    name: SEO keyword map
+    key_field: keyword
+    description: Every keyword the Keyword & Locale Engine planned, with its city, intent, cluster and target page.
+    fields:
+      - {key: keyword, label: Keyword, type: text}
+      - {key: city, label: City, type: text}
+      - {key: course, label: Course, type: text}
+      - {key: intent, label: Intent, type: text}
+      - {key: cluster_id, label: Cluster, type: text}
+      - {key: target_url, label: Target page, type: url}
+      - {key: priority, label: Priority, type: number}
+      - {key: source, label: Source, type: text}
+      - {key: needs_data, label: Needs local data, type: boolean}
+  - slug: seo-page-plan
+    name: SEO page plan
+    key_field: cluster_id
+    description: One planned page per keyword cluster; pages without enough real local data are held back (needs_data).
+    fields:
+      - {key: cluster_id, label: Cluster, type: text}
+      - {key: primary_keyword, label: Primary keyword, type: text}
+      - {key: city, label: City, type: text}
+      - {key: course, label: Course, type: text}
+      - {key: target_url, label: Target page, type: url}
+      - {key: page_type, label: Page type, type: text}
+      - {key: keywords, label: Keywords, type: list}
+      - {key: priority, label: Priority, type: number}
+      - {key: needs_data, label: Needs local data, type: boolean}
+      - {key: local_fields, label: Local fields available, type: list}
+      - {key: missing_fields, label: Local fields missing, type: list}
+      - {key: canonical, label: Canonical URL, type: url}
+      - {key: parent_url, label: Parent (hub) page, type: url}
+  - slug: seo-audit
+    name: SEO site audit
+    key_field: url
+    description: Latest audit finding per page of the client's website (from the Site Crawler & Auditor).
+    fields:
+      - {key: url, label: Page, type: url}
+      - {key: status, label: HTTP status, type: number}
+      - {key: title, label: Title, type: text}
+      - {key: indexable, label: Indexable, type: boolean}
+      - {key: issues, label: Issues, type: list}
+      - {key: severity, label: Worst severity, type: text}
+      - {key: words, label: Words, type: number}
+      - {key: alt_coverage, label: Image alt coverage (%), type: number}
+      - {key: fingerprint, label: Content fingerprint, type: text}
+      - {key: audited_at, label: Audited at, type: date}
+  - slug: seo-local-facts
+    name: Local facts (from your website)
+    key_field: key
+    description: Facts each city page needs (fees, placement rate, ranking, exams, courses), read from your own website with the sentence they came from.
+    fields:
+      - {key: key, label: Key, type: text}
+      - {key: name, label: Page, type: text}
+      - {key: city, label: City, type: text}
+      - {key: courses, label: Courses, type: list}
+      - {key: fees_total, label: Total fees (INR), type: number}
+      - {key: placement_rate, label: Placement rate (%), type: number}
+      - {key: nirf_rank, label: NIRF rank, type: number}
+      - {key: avg_package, label: Average package (LPA), type: number}
+      - {key: entrance_exams, label: Entrance exams, type: list}
+      - {key: source_url, label: Source page, type: url}
+      - {key: evidence, label: Evidence, type: text}
+  - slug: seo-topic-ideas
+    name: Blog topic ideas
+    key_field: keyword
+    description: The topic backlog. Every idea proposed from your own website, with its intent, angle and status (queued until written; set a row to dropped to never write it).
+    fields:
+      - {key: keyword, label: Topic, type: text}
+      - {key: intent, label: Intent, type: text}
+      - {key: angle, label: Angle, type: text}
+      - {key: priority, label: Priority, type: number}
+      - {key: source, label: Found by, type: text}
+      - {key: website, label: Website, type: url}
+      - {key: status, label: Status (queued / written / dropped), type: text}
+      - {key: suggested_at, label: Suggested on, type: date}
+  - slug: seo-gsc-opportunities
+    name: Search Console opportunities
+    key_field: key
+    description: What to improve or write next, from your real Search Console queries (page-1 pushes, low-CTR titles, content gaps).
+    fields:
+      - {key: key, label: Key, type: text}
+      - {key: query, label: Query, type: text}
+      - {key: page, label: Page, type: url}
+      - {key: opportunity, label: Opportunity, type: text}
+      - {key: action, label: What to do, type: text}
+      - {key: priority, label: Priority, type: number}
+      - {key: clicks, label: Clicks, type: number}
+      - {key: impressions, label: Impressions, type: number}
+      - {key: ctr, label: CTR (%), type: number}
+      - {key: position, label: Avg position, type: number}
+  - slug: seo-geo-audit
+    name: AI-search readiness
+    key_field: key
+    description: Which AI crawlers your robots.txt lets in and how ready each page is for answer engines (ChatGPT, Claude, Perplexity, Google AI).
+    fields:
+      - {key: key, label: Key, type: text}
+      - {key: kind, label: Type, type: text}
+      - {key: name, label: Page or crawler, type: text}
+      - {key: status, label: Status, type: text}
+      - {key: score, label: Score, type: number}
+      - {key: details, label: Details, type: text}
+      - {key: recommendation, label: What to do, type: text}
+  - slug: seo-locations
+    name: Location pages
+    key_field: city
+    description: One row per city — its live page and score, or the page planned for it, and the next step (Location & Geo SEO Manager).
+    fields:
+      - {key: city, label: City, type: text}
+      - {key: city_name, label: City name, type: text}
+      - {key: tier, label: Tier (1 = metro), type: number}
+      - {key: status, label: Status (live / needs_fixes / planned / opportunity), type: text}
+      - {key: page_url, label: Page, type: url}
+      - {key: score, label: Local SEO score, type: number}
+      - {key: issues, label: Issues, type: list}
+      - {key: title, label: Title, type: text}
+      - {key: lastmod, label: Last modified, type: text}
+      - {key: next_step, label: Next step, type: text}
+  - slug: seo-live-checks
+    name: SEO live verification
+    key_field: url
+    description: Post-publish checks of each live URL against the stored metadata (Publisher & Verifier).
+    fields:
+      - {key: url, label: Live URL, type: url}
+      - {key: content_id, label: Content, type: text}
+      - {key: http_status, label: HTTP status, type: number}
+      - {key: passed, label: Passed, type: boolean}
+      - {key: mismatches, label: Mismatches, type: list}
+      - {key: image_ok, label: Image returns 200, type: boolean}
+      - {key: checked_at, label: Checked at, type: date}
+
+  - slug: seo-backlinks
+    name: Backlinks (referring domains)
+    key_field: domain
+    description: Every site that links to yours, from DataForSEO — with its rank, spam score and whether the link is new, lost or risky (Backlink Monitor).
+    fields:
+      - {key: domain, label: Referring domain, type: text}
+      - {key: status, label: Status (healthy / new / risky / lost), type: text}
+      - {key: rank, label: Domain rank (0-100), type: number}
+      - {key: backlinks, label: Links to you, type: number}
+      - {key: referring_pages, label: Linking pages, type: number}
+      - {key: spam_score, label: Spam score (0-100), type: number}
+      - {key: first_seen, label: First seen, type: date}
+      - {key: lost_date, label: Lost on, type: date}
+      - {key: checked_at, label: Checked on, type: date}
+  - slug: seo-link-targets
+    name: Link-building targets
+    key_field: domain
+    description: Sites that link to your competitors but not to you, best first. Ask them for a link (Backlink Monitor).
+    fields:
+      - {key: domain, label: Site, type: text}
+      - {key: priority, label: Priority, type: number}
+      - {key: rank, label: Domain rank (0-100), type: number}
+      - {key: competitors, label: Links to these competitors, type: list}
+      - {key: competitor_count, label: Competitors linked, type: number}
+      - {key: backlinks_to_competitors, label: Links to competitors, type: number}
+      - {key: action, label: What to do, type: text}
+      - {key: found_at, label: Found on, type: date}
+
+  # Competitor Content Watch (slugs keep their original scraper- prefix so existing workspaces keep their data).
+  - slug: scraper-competitor-posts
+    name: Competitor posts
+    key_field: url
+    description: Every competitor post seen so far (what "new" is measured against).
+    fields:
+      - {key: url, label: Post, type: url}
+      - {key: title, label: Title, type: text}
+      - {key: published_at, label: Published, type: text}
+      - {key: competitor, label: Competitor, type: text}
+      - {key: source, label: Found in (feed / sitemap), type: text}
+      - {key: title_source, label: Title from (feed / page / url), type: text}
+      - {key: first_seen_at, label: First seen, type: text}
+      - {key: topic, label: Topic, type: text}
+  - slug: scraper-competitor-topics
+    name: Competitor topics
+    key_field: keyword
+    description: Topics your competitors just published about. The SEO room's Topic Finder can use these as search queries.
+    fields:
+      - {key: keyword, label: Topic, type: text}
+      - {key: competitor, label: Competitor, type: text}
+      - {key: source_url, label: Their post, type: url}
+      - {key: published_at, label: Published, type: text}
+      - {key: found_at, label: Found, type: text}
+      - {key: status, label: Status, type: text}
+
+# Agent settings filled in at activation ("@slug" = the id of the dataset above, or of a workspace dataset).
+defaults:
+  site_crawler: {audit_dataset: "@seo-audit", geo_dataset: "@seo-geo-audit"}
+  geo_location: {locations_dataset: "@seo-locations"}
+  keyword_locale: {keyword_map_dataset: "@seo-keyword-map", page_plan_dataset: "@seo-page-plan", local_dataset: "@seo-local-facts"}
+  topic_finder: {page_plan_dataset: "@seo-page-plan", ideas_dataset: "@seo-topic-ideas", gsc_dataset: "@seo-gsc-opportunities",
+                 competitor_topics_dataset: "@scraper-competitor-topics"}
+  internal_linking: {page_plan_dataset: "@seo-page-plan"}
+  publisher_verifier: {live_checks_dataset: "@seo-live-checks"}
+  growth_advisor: {audit_dataset: "@seo-audit", keyword_map_dataset: "@seo-keyword-map", page_plan_dataset: "@seo-page-plan",
+                   live_checks_dataset: "@seo-live-checks"}
+  competitor_watch: {posts_dataset: "@scraper-competitor-posts", topics_dataset: "@scraper-competitor-topics"}
+  backlink_monitor: {backlinks_dataset: "@seo-backlinks", opportunities_dataset: "@seo-link-targets"}
+
+workflows:
+  # The whole job, start to finish, as ONE run. The "Run full SEO" button and Autopilot start this same workflow, and
+  # a second run is never started while one is still going. Publishing follows the workspace's approval policy (set
+  # in onboarding): "ask me first" pauses before anything goes live, "auto-publish" lets the Quality & Fact Gate
+  # decide. Steps the client switched off in setup (video, backlinks…) stay listed and are skipped with that reason.
+  - key: seo_autopilot
+    name: Full SEO run
+    formerly: [SEO Autopilot]
+    description: Understand your business → crawl and audit your website → city pages → keywords and Search Console data →
+      competitors and backlinks → topics → write the blog → images from your brand kit → short branded video → SEO title,
+      description and schema → internal links → quality gate → publish (per your approval policy) → verify the live
+      page → report.
+    trigger: manual
+    require_approval: true
+    autopilot: true
+    steps:
+      - {agent: business_profile, side_step: true, on_error: continue, label: Understand your business}
+      - {agent: site_crawler, side_step: true, on_error: continue, overrides: {max_pages: 60}, label: Crawl and technical audit}
+      - {agent: geo_location, side_step: true, on_error: continue, label: "City pages (skipped if your business is not city-based)"}
+      - {agent: competitor_watch, side_step: true, on_error: continue, label: Check your competitors}
+      - {agent: backlink_monitor, side_step: true, on_error: continue, label: "Backlinks (needs the DataForSEO connection)"}
+      - {agent: keyword_locale, on_error: continue, label: "Keyword map (city keywords only for city-based businesses)"}
+      - {agent: topic_finder, label: "Keywords, Search Console data and topics"}
+      - {agent: blog_writer, label: Write the blog}
+      - {agent: image_agent, label: Images from your brand kit}
+      - {agent: video_maker, side_step: true, on_error: continue, label: Short branded video}
+      - {agent: seo_applier, label: SEO title and description}
+      - {agent: schema_agent, label: Structured data}
+      - {agent: internal_linking, on_error: continue, label: Internal links}
+      - {agent: quality_fact_gate, overrides: {rubric_blocks: true}, label: Quality and fact gate}
+      - {agent: publisher_verifier, label: Publish and verify the live page}
+      - {agent: growth_advisor, on_error: continue, label: Report}
+  - key: seo_site_team
+    name: SEO Site Team
+    description: Weekly crawl and audit → city pages check → metadata fixes and code diffs (dry run until approved) → structured data →
+      internal-link gaps → prioritised growth report.
+    trigger: schedule
+    every_minutes: 10080
+    require_approval: true
+    steps:
+      - site_crawler
+      - {agent: geo_location, side_step: true, on_error: continue, label: City pages}
+      - seo_applier
+      - schema_agent
+      - internal_linking
+      - growth_advisor
+  - key: seo_backlink_watch
+    name: Backlink Watch
+    description: Weekly. Reads your backlinks and your competitors' from DataForSEO → new, lost and risky links → sites that link to your competitors but not to you. Needs the DataForSEO connection. Nothing is posted anywhere.
+    trigger: schedule
+    every_minutes: 10080
+    require_approval: false
+    steps:
+      - {agent: backlink_monitor, label: Check your backlinks}
+
+# The few plain settings shown at the top of the room (one value can set several agents). Everything else stays on
+# each agent's Customise page.
+quick_settings:
+  - {key: website, label: Your website, help: "The site the room audits, writes for and links to.", targets: [site_crawler.site_url, blog_writer.site_url, backlink_monitor.site_url]}
+  - {key: topics_per_run, label: Articles per run, help: "How many topics the writer gets each run.", targets: [topic_finder.topics_per_run]}
+  - {key: ideas_per_run, label: New topic ideas per run, targets: [topic_finder.ideas_per_run]}
+  - {key: feeds, label: News / RSS feeds to watch, targets: [topic_finder.feeds]}
+  - {key: tone, label: Writing tone, targets: [blog_writer.tone]}
+  - {key: audience, label: Who you write for, targets: [blog_writer.audience]}
+  - {key: min_words, label: Shortest article (words), targets: [blog_writer.min_words, quality_fact_gate.min_words]}
+  - {key: max_words, label: Longest article (words), targets: [blog_writer.max_words, quality_fact_gate.max_words]}
+  - {key: banned_phrases, label: Words never to use, targets: [blog_writer.banned_phrases, quality_fact_gate.banned_phrases]}
+  - {key: house_rules, label: House rules for the writer, targets: [blog_writer.custom_instructions]}
+  - {key: approve_publish, label: "Ask me before anything is published", targets: [publisher_verifier.approve_publish]}
+  - {key: competitors, label: Competitor websites, help: "Their new posts become topic ideas, and SEO Autopilot checks them every run.", targets: [competitor_watch.competitor_sites]}
+  - {key: max_pages, label: Pages to audit per crawl, targets: [site_crawler.max_pages]}
+  - {key: target_cities, label: Cities you serve (each gets a city page), targets: [geo_location.target_cities]}
+  - {key: backlink_competitors, label: Competitor domains for backlinks (up to 5), help: "Sites that link to them but not to you become link-building targets. Needs DataForSEO.", targets: [backlink_monitor.competitor_domains]}

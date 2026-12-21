@@ -1,0 +1,180 @@
+# AutoSEO — production stack for ONE VPS (tuned for Hostinger KVM 4: 4 vCPU · 16 GB RAM · 200 GB NVMe, no GPU).
+# The database is Neon (serverless Postgres): put its connection string in DATABASE_URL in .env.
+#
+#   cp .env.example .env      # or let scripts/vps/install.sh generate it
+#   docker compose up -d --build
+#   ./scripts/vps/pull-models.sh
+#
+# Only caddy publishes ports (80/443). The api container runs migrations + bootstrap on start.
+# Profiles (COMPOSE_PROFILES in .env):
+#   local-model  Ollama inside compose (default). Model on another machine? remove it and set OLLAMA_BASE_URL.
+#   local-db     a local Postgres instead of Neon (then DATABASE_URL=postgresql://autoseo:<POSTGRES_PASSWORD>@postgres:5432/autoseo)
+#
+# searxng ≤ 384 MB: the private web search the Web Scraper's research uses (internal only).
+# RAM budget on 16 GB (approx. peak, Neon hosts the database):
+#   ollama ≤ 10 GB (3B fast model + embedder warm ≈ 2.5 GB; the 7B writer ≈ 4.7 GB loads on demand, unloads after 30 min)
+#   api ≤ 768 MB · worker ≤ 1.5 GB · web ≤ 512 MB · caddy ≤ 128 MB · OS + page cache + 8 GB swap as a safety net.
+
+name: autoseo
+
+x-app-env: &app-env
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL (your Neon connection string) in .env}
+  DATABASE_URL_DIRECT: ${DATABASE_URL_DIRECT:-}
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  SEARXNG_URL: ${SEARXNG_URL:-http://searxng:8080}
+  SITE_ROOT: /data/site
+  ARTIFACTS_DIR: /data/artifacts
+  FETCH_CACHE_DIR: /data/cache
+  BACKUP_DIR: /data/backups
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "50m", max-file: "5" }
+
+services:
+  # Only with COMPOSE_PROFILES=…,local-db (Neon is the default database).
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["local-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-autoseo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-autoseo}
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "effective_cache_size=1GB", "-c", "max_connections=60"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-autoseo} -d ${POSTGRES_DB:-autoseo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1536m
+    logging: *logging
+
+  ollama:
+    image: ollama/ollama:${OLLAMA_IMAGE_TAG:-latest}   # pin a tested tag once benchmarked (scripts/bench_model.py)
+    profiles: ["local-model"]
+    restart: unless-stopped
+    environment:
+      # KVM 4: keep the fast model + embedder warm; the 7B writer loads on demand and is freed after OLLAMA_KEEP_ALIVE.
+      OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-2}
+      # Requests served at once per model. Keep equal to MODEL_MAX_INFLIGHT (the worker never sends more than that).
+      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: q8_0
+    volumes:
+      - ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    mem_limit: ${OLLAMA_MEM_LIMIT:-10g}
+    logging: *logging
+
+  # Private web search (SearXNG, open source) for the Web Scraper's research. Internal network only, no published port.
+  searxng:
+    image: searxng/searxng:${SEARXNG_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-in-env}
+      SEARXNG_BASE_URL: http://searxng:8080/
+    volumes:
+      - ./infra/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    mem_limit: 384m
+    logging: *logging
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: autoseo-api:latest
+    restart: unless-stopped
+    command: ["api"]
+    env_file: .env
+    environment: *app-env
+    volumes:
+      - artifacts:/data/artifacts
+      - cache:/data/cache
+      - site:/data/site
+      - backups:/data/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).status == 200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    mem_limit: 768m
+    logging: *logging
+
+  worker:
+    image: autoseo-api:latest
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: .env
+    environment: *app-env
+    volumes:
+      - artifacts:/data/artifacts
+      - cache:/data/cache
+      - site:/data/site
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 30s
+    mem_limit: 1536m
+    logging: *logging
+
+  web:
+    build:
+      context: apps/web
+      args:
+        API_INTERNAL_URL: http://api:8000
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-${APP_BASE_URL:-http://localhost:3000}}
+    image: autoseo-web:latest
+    restart: unless-stopped
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      # Anetazo website (anetazo repo addition): its domain, served from the built dist/ folder
+      SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${SITE_DIR:-../dist}:/srv/anetazo:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+    mem_limit: 128m
+    logging: *logging
+
+volumes:
+  pgdata:
+  ollama_models:
+  artifacts:
+  cache:
+  site:
+  backups:
+  caddy_data:
+  caddy_config:

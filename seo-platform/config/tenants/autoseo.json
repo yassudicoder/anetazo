@@ -1,0 +1,12 @@
+{
+  "slug": "autoseo",
+  "name": "AutoSEO",
+  "timezone": "Asia/Kolkata",
+  "modules": ["pipelines", "datasets", "teams"],
+  "industry": "other",
+  "brand_color": "#6d4aff",
+  "plan": "enterprise",
+  "settings": {
+    "brand": {"name": "AutoSEO", "short_name": "AutoSEO", "site_url": ""}
+  }
+}
