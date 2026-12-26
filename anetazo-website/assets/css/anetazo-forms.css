@@ -1,13 +1,15 @@
 /* ==========================================================================
-   Booking dialog ("Book a demo" / "Book a consultation")
-   Shared by the home page (index.html) and the Anetazo AI page (ai.html).
-   Markup: the <dialog id="bk"> block near the end of both pages.
-   Behaviour: assets/js/anetazo-booking.js. Needs anetazo.css (--az-emerald)
-   and the Material Symbols Outlined font linked in the page head.
+   The website's two forms, on the same dark form styles:
+   - Booking dialog ("Book a demo" / "Book a consultation"): .bk, on the home page and the AI page.
+     Markup: the <dialog id="bk"> block near the end of both pages. Behaviour: assets/js/anetazo-booking.js.
+   - Contact form card: .ct, in the home page's contact section (#contact-form).
+     Behaviour: assets/js/anetazo-contact.js.
+   Both send email with the key in assets/js/anetazo-forms.js.
+   Needs anetazo.css (--az-emerald) and the Material Symbols Outlined font linked in the page head.
    ========================================================================== */
 
-/* Tokens the dialog reads (light values, remapped for the dark dialog further down) */
-.bk {
+/* Tokens the forms read (light values, remapped for the dark forms further down) */
+.bk, .ct {
   --c-secondary: #047857;
   --c-primary: #1f2937;
   --c-white: #ffffff;
@@ -48,7 +50,7 @@
   --dur-slow: 560ms;
 }
 
-/* ---------- Utilities and resets used inside the dialog ---------- */
+/* ---------- Utilities and resets used inside the forms ---------- */
 .az-sr,
 .sr-only {
   position: absolute !important;
@@ -83,35 +85,35 @@
 }
 :where(.az-ai) button { background: none; padding: 0; color: inherit; font: inherit; line-height: inherit; }
 :where(.az-ai) label { margin-bottom: 0; font-weight: inherit; }
-:where(.bk) button { background: none; padding: 0; color: inherit; font: inherit; line-height: inherit; }
-:where(.bk) label { margin-bottom: 0; font-weight: inherit; }
-:where(.bk) p, :where(.bk) h2, :where(.bk) h3, :where(.bk) ol, :where(.bk) ul, :where(.bk) dl, :where(.bk) dd { margin: 0; }
-:where(.bk) ol, :where(.bk) ul { padding: 0; list-style: none; }
-:where(.bk) svg { display: block; }
-.bk input, .bk select, .bk textarea { font-family: var(--font-body); }
+:where(.bk, .ct) button { background: none; padding: 0; color: inherit; font: inherit; line-height: inherit; }
+:where(.bk, .ct) label { margin-bottom: 0; font-weight: inherit; }
+:where(.bk, .ct) :is(p, h2, h3, ol, ul, dl, dd) { margin: 0; }
+:where(.bk, .ct) :is(ol, ul) { padding: 0; list-style: none; }
+:where(.bk, .ct) svg { display: block; }
+:is(.bk, .ct) :is(input, select, textarea) { font-family: var(--font-body); }
 
-/* Booking form fields. #book-form prefix outranks the Tailwind forms plugin's base styles. */
-#book-form .cf-input { width: 100%; border-radius: 12px; border: 1px solid var(--c-outline); background: var(--c-white); padding: 10px 14px; font-size: 15px; line-height: 22px; color: var(--c-primary); box-shadow: none; transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1); }
-#book-form .cf-input::placeholder { color: var(--c-gray-500); }
-#book-form .cf-input:focus { outline: none; border-color: var(--c-secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-secondary) 18%, transparent); }
-#book-form .cf-input[aria-invalid="true"] { border-color: var(--c-error); }
-#book-form .cf-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-error) 15%, transparent); }
-#book-form .cf-err { font-size: 13px; line-height: 18px; color: var(--c-error); }
-#book-form .cf-seg { display: block; padding: 8px 10px; border-radius: 9999px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--c-muted); cursor: pointer; transition: background-color 160ms, color 160ms; }
-#book-form .cf-seg:hover { color: var(--c-primary); }
-#book-form input:checked + .cf-seg { background: var(--c-primary); color: var(--c-white); }
-#book-form .cf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--c-outline-variant); background: var(--c-white); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--c-muted); cursor: pointer; user-select: none; transition: background-color 160ms, border-color 160ms, color 160ms; }
-#book-form .cf-chip:hover { border-color: var(--c-emerald-200); color: var(--c-primary); }
-#book-form input:checked + .cf-chip { background: var(--c-secondary-container); border-color: var(--c-secondary); color: var(--c-on-secondary-container); }
-#book-form input:checked + .cf-chip::before { content: '✓'; content: '✓' / ''; font-weight: 700; } /* empty alt: the tick is decorative */
-#book-form input:focus-visible + .cf-seg, #book-form input:focus-visible + .cf-chip { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
-#book-form .cf-more { border: 1px solid var(--c-outline-variant); border-radius: 12px; background: var(--c-surface-low); }
-#book-form .cf-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0 10px 0 16px; list-style: none; cursor: pointer; border-radius: 11px; }
-#book-form .cf-more > summary::-webkit-details-marker { display: none; }
-#book-form .cf-more > summary:hover .cf-chev { color: var(--c-primary); }
-#book-form .cf-more > summary:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
-#book-form .cf-chev { font-size: 22px; color: var(--c-muted); transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), color 160ms; }
-#book-form .cf-more[open] .cf-chev { transform: rotate(180deg); }
+/* Form fields. The form-id prefix outranks the template's base input styles. */
+:is(#book-form, #contact-form) .cf-input { width: 100%; border-radius: 12px; border: 1px solid var(--c-outline); background: var(--c-white); padding: 10px 14px; font-size: 15px; line-height: 22px; color: var(--c-primary); box-shadow: none; transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms cubic-bezier(0.2, 0, 0, 1); }
+:is(#book-form, #contact-form) .cf-input::placeholder { color: var(--c-gray-500); }
+:is(#book-form, #contact-form) .cf-input:focus { outline: none; border-color: var(--c-secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-secondary) 18%, transparent); }
+:is(#book-form, #contact-form) .cf-input[aria-invalid="true"] { border-color: var(--c-error); }
+:is(#book-form, #contact-form) .cf-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-error) 15%, transparent); }
+:is(#book-form, #contact-form) .cf-err { font-size: 13px; line-height: 18px; color: var(--c-error); }
+:is(#book-form, #contact-form) .cf-seg { display: block; padding: 8px 10px; border-radius: 9999px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--c-muted); cursor: pointer; transition: background-color 160ms, color 160ms; }
+:is(#book-form, #contact-form) .cf-seg:hover { color: var(--c-primary); }
+:is(#book-form, #contact-form) input:checked + .cf-seg { background: var(--c-primary); color: var(--c-white); }
+:is(#book-form, #contact-form) .cf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--c-outline-variant); background: var(--c-white); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--c-muted); cursor: pointer; user-select: none; transition: background-color 160ms, border-color 160ms, color 160ms; }
+:is(#book-form, #contact-form) .cf-chip:hover { border-color: var(--c-emerald-200); color: var(--c-primary); }
+:is(#book-form, #contact-form) input:checked + .cf-chip { background: var(--c-secondary-container); border-color: var(--c-secondary); color: var(--c-on-secondary-container); }
+:is(#book-form, #contact-form) input:checked + .cf-chip::before { content: '✓'; content: '✓' / ''; font-weight: 700; } /* empty alt: the tick is decorative */
+:is(#book-form, #contact-form) input:focus-visible + .cf-seg, :is(#book-form, #contact-form) input:focus-visible + .cf-chip { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+:is(#book-form, #contact-form) .cf-more { border: 1px solid var(--c-outline-variant); border-radius: 12px; background: var(--c-surface-low); }
+:is(#book-form, #contact-form) .cf-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 46px; padding: 0 10px 0 16px; list-style: none; cursor: pointer; border-radius: 11px; }
+:is(#book-form, #contact-form) .cf-more > summary::-webkit-details-marker { display: none; }
+:is(#book-form, #contact-form) .cf-more > summary:hover .cf-chev { color: var(--c-primary); }
+:is(#book-form, #contact-form) .cf-more > summary:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+:is(#book-form, #contact-form) .cf-chev { font-size: 22px; color: var(--c-muted); transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), color 160ms; }
+:is(#book-form, #contact-form) .cf-more[open] .cf-chev { transform: rotate(180deg); }
 
 /* Booking dialog (design: anetazo_ai_book_demo_pop_up_*.html). Centred panel on desktop, tall bottom sheet on phones. */
 html.bk-lock { overflow: clip; }
@@ -119,8 +121,8 @@ html.bk-lock { overflow: clip; }
 .bk[open] { display: flex; flex-direction: column; animation: bk-in 300ms cubic-bezier(0.2, 0, 0, 1); }
 .bk::backdrop { background: color-mix(in srgb, var(--c-primary-container) 60%, transparent); }
 .bk[open]::backdrop { animation: bk-fade 200ms ease-out; }
-.bk [hidden] { display: none !important; }
-.bk fieldset { min-width: 0; } /* fieldsets default to min-content width */
+:is(.bk, .ct) [hidden] { display: none !important; }
+:is(.bk, .ct) fieldset { min-width: 0; } /* fieldsets default to min-content width */
 @keyframes bk-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 @keyframes bk-up { from { transform: translateY(100%); } }
 @keyframes bk-fade { from { opacity: 0; } }
@@ -152,7 +154,7 @@ html.bk-lock { overflow: clip; }
 fieldset > .bk-h { margin-bottom: 8px; }
 fieldset > .bk-h + .bk-sub { margin: -8px 0 16px; }
 .bk-field { display: flex; flex-direction: column; gap: 4px; }
-.bk .cf-err { font: 400 13px/18px var(--font-body); color: var(--c-error); }
+:is(.bk, .ct) .cf-err { font: 400 13px/18px var(--font-body); color: var(--c-error); }
 .bk-alert { border-radius: 12px; border: 1px solid var(--c-error-border); background: var(--c-error-container); padding: 12px 16px; font: 400 14px/20px var(--font-body); color: var(--c-on-error-container); }
 
 /* Google Meet email chips */
@@ -237,8 +239,8 @@ fieldset > .bk-h + .bk-sub { margin: -8px 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .bk[open], .bk[open]::backdrop, .bk-body, .bk-chip, .bk-times.is-new, .bk-pop { animation: none !important; } }
 
-/* ---------- Booking dialog on dark surfaces ---------- */
-.bk {
+/* ---------- Dark form surfaces ---------- */
+.bk, .ct {
   --c-white: #1f2937;
   --c-primary: #fff;
   --c-muted: rgba(255, 255, 255, 0.66);
@@ -250,7 +252,7 @@ fieldset > .bk-h + .bk-sub { margin: -8px 0 16px; }
   --c-on-secondary-container: #a7f3d0;
   --c-emerald-100: rgba(16, 185, 129, 0.22);
   --c-emerald-200: rgba(16, 185, 129, 0.5);
-  --c-gray-500: rgba(255, 255, 255, 0.45);
+  --c-gray-500: rgba(255, 255, 255, 0.58);   /* placeholders: 4.5:1 on the field */
   --c-surface-container: rgba(255, 255, 255, 0.08);
   --c-primary-container: #000;
   --c-error: #f87171;
@@ -262,9 +264,9 @@ fieldset > .bk-h + .bk-sub { margin: -8px 0 16px; }
   font-family: var(--font-body);
 }
 .bk .bk-foot { background: #111827; }
-.bk .bk-btn { background-color: var(--az-emerald); color: #fff; }
-.bk .bk-btn:hover { background-color: var(--az-emerald-hover); }
-.bk .bk-btn:disabled { background-color: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.6); }
+:is(.bk, .ct) .bk-btn { background-color: var(--az-emerald); color: #fff; }
+:is(.bk, .ct) .bk-btn:hover { background-color: var(--az-emerald-hover); }
+:is(.bk, .ct) .bk-btn:disabled { background-color: rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.6); }
 .bk-tz select {
   -webkit-appearance: none;
   appearance: none;
@@ -285,6 +287,27 @@ fieldset > .bk-h + .bk-sub { margin: -8px 0 16px; }
 .bk-note { font-size: 12px; line-height: 16px; color: var(--c-muted); }
 .bk-done strong { color: #fff; }
 
+/* ---------- Contact form card (home page contact section) ---------- */
+.ct { border: 1px solid var(--c-outline-variant); border-radius: 24px; color: var(--c-primary); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55); overflow: hidden; }
+.ct-head { display: flex; flex-direction: column; gap: 4px; padding: 24px 32px; border-bottom: 1px solid var(--c-outline-variant); }
+.ct-head .bk-sub a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--c-outline); }
+.ct-head .bk-sub a:hover { text-decoration-color: var(--c-secondary); }
+.ct-body { display: flex; flex-direction: column; gap: 20px; padding: 28px 32px 32px; }
+.ct-body .cf-chip { cursor: pointer; }
+.ct-foot { display: flex; align-items: center; gap: 16px; padding: 16px 32px 24px; border-top: 1px solid var(--c-outline-variant); }
+.ct-foot .bk-note { flex: 1 1 auto; }
+.ct .bk-alert a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ct .bk-done { display: flex; flex-direction: column; padding: 56px 32px; }
+.ct .bk-done .bk-btn-ghost { margin-top: 12px; }
+.ct .bk-done .bk-sub { max-width: 36ch; }
+
 @media screen and (max-width: 479px) {
   .bk-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .ct { border-radius: 20px; }
+  .ct-head { padding: 20px; }
+  .ct-body { padding: 20px; }
+  .ct-foot { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 20px 20px; }
+  .ct-foot .bk-btn { width: 100%; }
+  .ct-foot .bk-note { text-align: center; }
+  .ct .bk-done { padding: 40px 20px; }
 }

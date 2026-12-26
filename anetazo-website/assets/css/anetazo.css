@@ -597,10 +597,13 @@ h3 { letter-spacing: -0.025em; }
 .az-contact-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "intro form" "links form";
   gap: 3rem 4rem;
 }
+.az-contact-intro { grid-area: intro; }
+.az-contact-grid > .ct { grid-area: form; align-self: start; }
 .az-contact .az-head-note { margin-top: 1.25rem; }
-.az-contact-links { list-style: none; margin: 0; padding: 0; align-self: end; }
+.az-contact-links { grid-area: links; list-style: none; margin: 0; padding: 0; align-self: end; }
 .az-contact-links li { border-top: 1px solid var(--az-line-dark); }
 .az-contact-links li:last-child { border-bottom: 1px solid var(--az-line-dark); }
 .az-contact-links a,
@@ -626,7 +629,7 @@ h3 { letter-spacing: -0.025em; }
 }
 .az-contact-links a:hover,
 .az-contact-links .az-book-call:hover { color: var(--az-accent-soft); }
-/* "Book a 30-min call" opens the booking dialog (anetazo-booking.css / .js) */
+/* "Book a 30-min call" opens the booking dialog (anetazo-forms.css, anetazo-booking.js) */
 .az-contact-links .az-book-call { width: 100%; margin: 0; border: 0; background: none; font-family: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 .az-offices { margin-top: 5rem; }
 .az-offices h3.az-label { margin: 0 0 1.25rem; font-size: 0.875rem; line-height: 1.4; letter-spacing: 0.01em; }
@@ -694,7 +697,7 @@ a.paragraph-tertiary:hover { color: var(--az-accent-soft); }
   .az-timeline li::before { left: -2rem; top: 0.3rem; }
   .az-tl-year { font-size: 1.5rem; }
   .az-timeline h3 { margin-top: 0.5rem; }
-  .az-contact-grid { grid-template-columns: minmax(0, 1fr); }
+  .az-contact-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "form" "links"; }
   .az-offices ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

@@ -4,7 +4,7 @@ This repo has **two websites, in two folders**:
 
 | Folder | Website | Live address today |
 | --- | --- | --- |
-| **[anetazo-website/](anetazo-website/)** | **The Anetazo website.** It holds the new design: the home page, the Anetazo AI agents page and the booking form. The older agents page is in here too, in `old-agents-page/`. Plain HTML, CSS and JavaScript, with no build step. | https://anetazo.vercel.app |
+| **[anetazo-website/](anetazo-website/)** | **The Anetazo website.** It holds the new design: the home page, the Anetazo AI agents page, the contact form and the booking form. The older agents page is in here too, in `old-agents-page/`. Plain HTML, CSS and JavaScript, with no build step. | https://anetazo.vercel.app |
 | **[seo-platform/](seo-platform/)** | **The SEO website, AutoSEO.** It holds the SEO landing page, the dashboard, the backend and the AI agents that do the SEO work. Next.js + FastAPI + Ollama + a Neon database, run with Docker. This folder is a copy of the `Rohit94r/SEO-WEB` repo. | https://seo.layerflow.dev |
 
 The other two folders are not websites:
@@ -20,7 +20,7 @@ The other two folders are not websites:
 anetazo-website/                      THE ANETAZO WEBSITE
   index.html                          home page                        →  /
   ai.html                             Anetazo AI agents page (new)     →  /agents/improved
-  assets/                             styles, scripts, fonts, photos, videos (incl. the booking form)
+  assets/                             styles, scripts, fonts, photos, videos (incl. both forms)
   old-agents-page/                    the first Anetazo AI agents page →  /agents, /agents/lab
 
 seo-platform/                         THE SEO WEBSITE (AutoSEO)
@@ -68,6 +68,6 @@ To run AutoSEO on your computer, see [seo-platform/docs/setup/local-dev.md](seo-
 
 ## Things to know
 
-- **The booking form does not send anything yet.** It needs a Web3Forms access key. Get one for the inbox that should receive bookings at https://web3forms.com, then put it in `BOOK_KEY` at the top of [anetazo-website/assets/js/anetazo-booking.js](anetazo-website/assets/js/anetazo-booking.js). Until then, the form shows the confirmation screen but sends no email.
+- **The forms do not send email yet.** The contact form and the booking form both need one Web3Forms access key for contact@anetazo.com. Get it free at https://web3forms.com, then paste it into `key` in [anetazo-website/assets/js/anetazo-forms.js](anetazo-website/assets/js/anetazo-forms.js). Until then, the booking form sends nothing, and the contact form opens the visitor's own email app instead. Details: [anetazo-website/README.md](anetazo-website/README.md#the-forms).
 - **Several home page links point to `https://seo.layerflow.dev/`:** the "SEO Websites" menu item, its tile and the footer links. If AutoSEO moves to a new domain on AWS, change them in [anetazo-website/index.html](anetazo-website/index.html).
 - **Secrets stay out of git.** No `.env` file is committed. Each machine creates its own from the `.env.example` files, and git ignores the real ones.

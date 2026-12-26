@@ -163,7 +163,7 @@ curl -sI https://anetazo.com/seo | grep -i location        # location: https://s
 curl -s https://seo.anetazo.com/api/v1/health              # {"status":"ok",...}
 ```
 
-Then open both sites in a browser, check that the booking form opens, and open `https://anetazo.com/agents` on a phone; it should show the mobile version.
+Then open both sites in a browser, check that the booking form opens and the contact form sends, and open `https://anetazo.com/agents` on a phone; it should show the mobile version.
 
 The Anetazo website part of the setup has not been tested on a real server yet. That part is the block at the end of `seo-platform/Caddyfile` plus the `SITE_DOMAIN` setting. Check this step carefully the first time.
 

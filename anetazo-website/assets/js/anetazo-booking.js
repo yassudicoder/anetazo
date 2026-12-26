@@ -1,16 +1,18 @@
 /* Booking dialog for the home page (index.html) and the Anetazo AI page (ai.html).
-   Styles: assets/css/anetazo-booking.css. Markup: <dialog id="bk"> near the end of each page.
+   Styles: assets/css/anetazo-forms.css. Markup: <dialog id="bk"> near the end of each page.
+   The Web3Forms key is set in assets/js/anetazo-forms.js (shared with the contact form).
    Any element with data-book="Demo" | "Consultation" | "Custom build" opens it. */
 /* Booking: every [data-book] button (Book a Demo, Book a Consultation, Build Custom Agent) opens the dialog.
    Step 1 books a 30-minute slot and collects the email(s) for the Google Meet link: POSTed with stage=booking.
    Step 2 asks about the business (optional, skippable): POSTed with stage=details and the same slot + emails.
    Both are emailed to the team through Web3Forms (https://web3forms.com), straight from the visitor's browser.
-   The team replies with the Google Meet link. BOOK_KEY is the Web3Forms access key for the receiving inbox;
-   it is public by design. While it is empty the dialog runs in DEMO MODE: it shows the confirmation but sends nothing.
+   The team replies with the Google Meet link. BOOK_KEY is the Web3Forms access key for the receiving inbox, read from
+   anetazo-forms.js; it is public by design. While it is empty the dialog runs in DEMO MODE: it shows the confirmation but sends nothing.
    SLOTS is a fixed daily schedule in India time (IST), not live calendar availability; visitors see it in their time zone. */
 (function () {
-  var BOOK_ENDPOINT = 'https://api.web3forms.com/submit';
-  var BOOK_KEY = '';   // Web3Forms access key for contact@anetazo.com
+  var FORMS = window.ANETAZO_FORMS || {};   // assets/js/anetazo-forms.js
+  var BOOK_ENDPOINT = FORMS.endpoint || 'https://api.web3forms.com/submit';
+  var BOOK_KEY = FORMS.key || '';   // Web3Forms access key for contact@anetazo.com
   var OPEN_DAYS = [0, 1, 2, 3, 4, 5, 6];   // IST weekdays that take calls, 0 = Sunday. All days, as in the design.
   var SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '13:00', '14:30', '17:30', '19:00'];   // IST start times
   var SLOT_MIN = 30, LEAD_MIN = 60, MAX_GUESTS = 5;    // same-day slots need an hour's notice
@@ -268,7 +270,7 @@
   function send(stage) {
     if (String(new FormData(form).get('company_website') || '').trim()) return Promise.resolve();   // spam trap filled: a bot
     if (!BOOK_KEY) {
-      console.warn('[booking] DEMO MODE: BOOK_KEY is empty, so this ' + stage + ' request was not sent anywhere.');
+      console.warn('[booking] DEMO MODE: the key in anetazo-forms.js is empty, so this ' + stage + ' request was not sent anywhere.');
       return Promise.resolve();
     }
     return fetch(BOOK_ENDPOINT, { method: 'POST', body: bookingData(stage), headers: { Accept: 'application/json' } })
